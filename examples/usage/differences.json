@@ -1,0 +1,7 @@
+[
+  { "id": "menu-bar-text", "source": "menu-bar-item", "target": "Text in a small always-on-top window on the taskbar, just before the tray; tray icon for the menu", "platform": "windows", "why": "Windows has no menu bar items; the tray shows icons only" },
+  { "id": "notch-fit", "source": "notch-fit", "target": "Shows the richest form that fits the taskbar's free room (text, figure, icon, nothing)", "platform": "windows", "why": "The taskbar's room changes with open apps and alignment, as the Mac's does around the notch" },
+  { "id": "popover", "source": "popover", "target": "Borderless always-on-top window opening away from the taskbar edge, arrow on that side", "platform": "windows", "why": "No NSPopover on Windows" },
+  { "id": "shortcut", "source": "global-hotkey", "target": "Ctrl+E", "platform": "windows", "why": "⌘ becomes Ctrl" },
+  { "id": "styles", "source": "AppearanceOptions", "target": "Minimalist style only (Classic and Centred); the style switcher is off", "platform": "windows", "why": "Agreed scope for the first Windows version" }
+]

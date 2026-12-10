@@ -1,0 +1,507 @@
+{
+  "about": "How to spot each Apple-platform feature in Swift code, and what it becomes elsewhere. 'source': learned = proven in a real port (see note); known = standard practice, not yet proven here. Add to this after every port.",
+  "features": [
+    {
+      "id": "menu-bar-item",
+      "name": "Menu bar item",
+      "category": "shell",
+      "detect": {
+        "symbols": [
+          "NSStatusItem",
+          "NSStatusBar",
+          "MenuBarExtra",
+          "statusItem"
+        ]
+      },
+      "windows": "Tray icon (icon only), plus a small always-on-top tool window on the taskbar before the tray for any text. Measure the room between the taskbar's buttons and the tray (UI Automation) and show what fits.",
+      "linux": "StatusNotifierItem/AppIndicator icon. GNOME hides tray icons without an extension; text beside it needs a panel extension or a different design.",
+      "ios": "No equivalent. Use a widget, Live Activity or in-app screen.",
+      "effort": "high",
+      "source": "learned",
+      "note": "Usage: windows/src-tauri/src/strip.rs"
+    },
+    {
+      "id": "notch-fit",
+      "name": "Shrinking a menu bar item to fit",
+      "category": "shell",
+      "detect": {
+        "symbols": [
+          "safeAreaInsets",
+          "auxiliaryTopLeftArea",
+          "auxiliaryTopRightArea",
+          "occlusionState"
+        ]
+      },
+      "windows": "Room changes with the number of taskbar buttons and the icon alignment. Re-measure about once a second, and step down from the whole text to short, to icon, to nothing.",
+      "linux": "Depends on the panel extension.",
+      "ios": "Not applicable.",
+      "effort": "medium",
+      "source": "learned",
+      "note": "Usage: room_for() in strip.rs"
+    },
+    {
+      "id": "popover",
+      "name": "Popover",
+      "category": "windowing",
+      "detect": {
+        "symbols": [
+          "NSPopover",
+          ".popover(",
+          "popover"
+        ]
+      },
+      "windows": "A borderless, always-on-top window that opens away from the taskbar's edge, with the arrow drawn on that side. Size it from the content and clamp it to the usable area; with auto-hide, subtract the taskbar's shown rectangle.",
+      "linux": "A borderless window. On Wayland the app cannot place it, so expect the compositor to position it.",
+      "ios": ".popover becomes a sheet on iPhone and stays a popover on iPad.",
+      "effort": "medium",
+      "source": "learned",
+      "note": "Usage: popover_frame() in windows.rs"
+    },
+    {
+      "id": "global-hotkey",
+      "name": "Global keyboard shortcut",
+      "category": "input",
+      "detect": {
+        "symbols": [
+          "addGlobalMonitorForEvents",
+          "RegisterEventHotKey",
+          "KeyboardShortcuts",
+          "HotKey"
+        ],
+        "imports": [
+          "Carbon"
+        ]
+      },
+      "windows": "RegisterHotKey (Tauri: global-shortcut plugin). Cmd becomes Ctrl; check for clashes with common shortcuts.",
+      "linux": "X11: works. Wayland: only through the desktop's GlobalShortcuts portal.",
+      "ios": "Hardware-keyboard shortcuts (UIKeyCommand / .keyboardShortcut) work only while the app is in front.",
+      "effort": "low",
+      "source": "learned",
+      "note": "Usage: Cmd+E became Ctrl+E"
+    },
+    {
+      "id": "login-item",
+      "name": "Open at login",
+      "category": "lifecycle",
+      "detect": {
+        "symbols": [
+          "SMAppService",
+          "SMLoginItemSetEnabled",
+          "LaunchAtLogin"
+        ]
+      },
+      "windows": "HKCU Run key (Tauri: autostart plugin).",
+      "linux": "~/.config/autostart/*.desktop (XDG autostart).",
+      "ios": "Not available.",
+      "effort": "low",
+      "source": "learned"
+    },
+    {
+      "id": "user-defaults",
+      "name": "Settings storage",
+      "category": "storage",
+      "detect": {
+        "symbols": [
+          "UserDefaults",
+          "@AppStorage",
+          "AppStorage"
+        ]
+      },
+      "windows": "JSON in %APPDATA%\\<App>. Keep the same field names, and decode leniently so both platforms read each other's files.",
+      "linux": "JSON in $XDG_CONFIG_HOME/<app> (~/.config).",
+      "ios": "UserDefaults as on the Mac; the code is shared.",
+      "effort": "low",
+      "source": "learned"
+    },
+    {
+      "id": "app-support",
+      "name": "App data files",
+      "category": "storage",
+      "detect": {
+        "symbols": [
+          "applicationSupportDirectory",
+          "FileManager.default.urls",
+          "homeDirectoryForCurrentUser"
+        ]
+      },
+      "windows": "%APPDATA% (roaming) or %LOCALAPPDATA% (machine-local, caches). Use absolute paths.",
+      "linux": "$XDG_DATA_HOME (~/.local/share), $XDG_CACHE_HOME.",
+      "ios": "The app container's Application Support; sandboxed.",
+      "effort": "low",
+      "source": "learned"
+    },
+    {
+      "id": "web-login",
+      "name": "Embedded web sign-in",
+      "category": "web",
+      "detect": {
+        "symbols": [
+          "WKWebView",
+          "WKHTTPCookieStore",
+          "WKWebsiteDataStore",
+          "WebView("
+        ],
+        "imports": [
+          "WebKit"
+        ]
+      },
+      "windows": "A WebView2 window. Read its cookies after sign-in, and send the same user agent on API calls.",
+      "linux": "WebKitGTK (Tauri on Linux).",
+      "ios": "WKWebView, shared code; or ASWebAuthenticationSession for OAuth.",
+      "effort": "medium",
+      "source": "learned"
+    },
+    {
+      "id": "template-image",
+      "name": "Template images (automatic light/dark)",
+      "category": "drawing",
+      "detect": {
+        "symbols": [
+          "isTemplate",
+          ".renderingMode(.template)"
+        ]
+      },
+      "windows": "No automatic tinting. Read whether the taskbar is light or dark (SystemUsesLightTheme) and draw to match.",
+      "linux": "Use symbolic icons where the desktop supports them; otherwise as Windows.",
+      "ios": "Works as on the Mac.",
+      "effort": "low",
+      "source": "learned"
+    },
+    {
+      "id": "core-graphics",
+      "name": "Drawing icons and shapes in code",
+      "category": "drawing",
+      "detect": {
+        "symbols": [
+          "NSBezierPath",
+          "CGContext",
+          "lockFocus",
+          "NSImage(size:",
+          "UIGraphicsImageRenderer",
+          "Canvas",
+          "Path {"
+        ]
+      },
+      "windows": "tiny-skia (Rust) or Direct2D. In a webview, use canvas; draw glows inside the canvas, because CSS filters get clipped at high DPI.",
+      "linux": "tiny-skia or Cairo; in a webview, canvas.",
+      "ios": "Core Graphics or SwiftUI Canvas, shared code.",
+      "effort": "medium",
+      "source": "learned",
+      "note": "Usage: tray.rs render_pie_rgba"
+    },
+    {
+      "id": "swiftui",
+      "name": "SwiftUI screens",
+      "category": "ui",
+      "detect": {
+        "imports": [
+          "SwiftUI"
+        ]
+      },
+      "windows": "Tauri: HTML, CSS and TypeScript, translated from the SwiftUI's own numbers (stacks become flex, padding, fonts, spring timings), compared at real size. Or native: WinUI 3.",
+      "linux": "The same web UI under Tauri (WebKitGTK; some CSS renders differently).",
+      "ios": "SwiftUI shared; adapt the layout for touch and size classes.",
+      "effort": "high",
+      "source": "learned"
+    },
+    {
+      "id": "appkit",
+      "name": "AppKit",
+      "category": "ui",
+      "detect": {
+        "imports": [
+          "AppKit",
+          "Cocoa"
+        ]
+      },
+      "windows": "Each use needs its own answer; see the other entries in this report.",
+      "linux": "As Windows.",
+      "ios": "UIKit equivalents (NSView becomes UIView and so on); many have no counterpart.",
+      "effort": "high",
+      "source": "known"
+    },
+    {
+      "id": "dock",
+      "name": "Dock icon, badge and menu",
+      "category": "shell",
+      "detect": {
+        "symbols": [
+          "NSApp.dockTile",
+          "dockTile",
+          "applicationDockMenu",
+          "setActivationPolicy",
+          "LSUIElement"
+        ]
+      },
+      "windows": "Taskbar button: overlay icon (ITaskbarList3::SetOverlayIcon), jump list. Hiding from the Dock corresponds to skip_taskbar.",
+      "linux": "Varies; Unity launcher API on some desktops.",
+      "ios": "App icon badge (UNUserNotificationCenter / setBadgeCount).",
+      "effort": "low",
+      "source": "known"
+    },
+    {
+      "id": "notifications",
+      "name": "Notifications",
+      "category": "system",
+      "detect": {
+        "symbols": [
+          "UNUserNotificationCenter",
+          "NSUserNotification"
+        ],
+        "imports": [
+          "UserNotifications"
+        ]
+      },
+      "windows": "Toast notifications (Tauri: notification plugin). Needs an AppUserModelID, which the installer sets.",
+      "linux": "org.freedesktop.Notifications (libnotify).",
+      "ios": "UNUserNotificationCenter, shared code.",
+      "effort": "low",
+      "source": "known"
+    },
+    {
+      "id": "keychain",
+      "name": "Keychain secrets",
+      "category": "security",
+      "detect": {
+        "symbols": [
+          "SecItemAdd",
+          "SecItemCopyMatching",
+          "kSecClass",
+          "Keychain"
+        ],
+        "imports": [
+          "Security"
+        ]
+      },
+      "windows": "Credential Manager (Rust: keyring crate) or DPAPI.",
+      "linux": "Secret Service (GNOME Keyring / KWallet) via the keyring crate.",
+      "ios": "Keychain, shared code.",
+      "effort": "low",
+      "source": "known"
+    },
+    {
+      "id": "metal",
+      "name": "Metal GPU drawing",
+      "category": "gpu",
+      "detect": {
+        "imports": [
+          "Metal",
+          "MetalKit"
+        ],
+        "symbols": [
+          "MTLDevice",
+          "MTKView"
+        ]
+      },
+      "windows": "Direct3D 12 or Vulkan; or a portable layer (wgpu, bgfx, Dawn) so one renderer covers every platform. Shaders: translate MSL to HLSL, or write WGSL/Slang once.",
+      "linux": "Vulkan or OpenGL; wgpu covers both.",
+      "ios": "Metal, shared code.",
+      "effort": "high",
+      "source": "known"
+    },
+    {
+      "id": "audio",
+      "name": "Audio",
+      "category": "media",
+      "detect": {
+        "imports": [
+          "AVFoundation",
+          "AVFAudio",
+          "CoreAudio",
+          "AudioToolbox"
+        ],
+        "symbols": [
+          "AVAudioEngine",
+          "AVAudioPlayer",
+          "AudioUnit"
+        ]
+      },
+      "windows": "WASAPI (miniaudio, cpal or RtAudio for portability).",
+      "linux": "PipeWire, PulseAudio or ALSA (same libraries).",
+      "ios": "AVFoundation, shared code; mind the audio session category.",
+      "effort": "medium",
+      "source": "known"
+    },
+    {
+      "id": "speech",
+      "name": "Speech recognition",
+      "category": "media",
+      "detect": {
+        "imports": [
+          "Speech"
+        ],
+        "symbols": [
+          "SFSpeechRecognizer"
+        ]
+      },
+      "windows": "Windows.Media.SpeechRecognition, or a local model (whisper.cpp) for the same results everywhere.",
+      "linux": "A local model (whisper.cpp, Vosk).",
+      "ios": "SFSpeechRecognizer, shared code.",
+      "effort": "high",
+      "source": "known"
+    },
+    {
+      "id": "file-panels",
+      "name": "Open and save dialogs",
+      "category": "system",
+      "detect": {
+        "symbols": [
+          "NSOpenPanel",
+          "NSSavePanel",
+          "fileImporter",
+          "fileExporter"
+        ]
+      },
+      "windows": "Common Item Dialog (Tauri: dialog plugin).",
+      "linux": "xdg-desktop-portal FileChooser (Tauri: dialog plugin).",
+      "ios": "fileImporter / UIDocumentPicker; files live in the sandbox.",
+      "effort": "low",
+      "source": "known"
+    },
+    {
+      "id": "workspace",
+      "name": "Opening URLs and apps, watching apps",
+      "category": "system",
+      "detect": {
+        "symbols": [
+          "NSWorkspace"
+        ]
+      },
+      "windows": "ShellExecute (Tauri: opener plugin). For app launches and activations, Win32 events or WMI.",
+      "linux": "xdg-open; app watching varies by desktop.",
+      "ios": "UIApplication.open; no watching other apps.",
+      "effort": "low",
+      "source": "known"
+    },
+    {
+      "id": "pasteboard",
+      "name": "Clipboard",
+      "category": "system",
+      "detect": {
+        "symbols": [
+          "NSPasteboard",
+          "UIPasteboard"
+        ]
+      },
+      "windows": "Win32 clipboard (Tauri: clipboard plugin).",
+      "linux": "X11/Wayland clipboard (same plugin).",
+      "ios": "UIPasteboard.",
+      "effort": "low",
+      "source": "known"
+    },
+    {
+      "id": "file-watch",
+      "name": "Watching files",
+      "category": "system",
+      "detect": {
+        "symbols": [
+          "DispatchSource.makeFileSystemObjectSource",
+          "FSEventStream",
+          "makeFileSystemObjectSource"
+        ]
+      },
+      "windows": "ReadDirectoryChangesW (Rust: notify crate).",
+      "linux": "inotify (notify crate).",
+      "ios": "Only within the sandbox.",
+      "effort": "low",
+      "source": "learned"
+    },
+    {
+      "id": "local-server",
+      "name": "Local network server",
+      "category": "network",
+      "detect": {
+        "imports": [
+          "Network"
+        ],
+        "symbols": [
+          "NWListener",
+          "NWConnection"
+        ]
+      },
+      "windows": "A Rust server (tiny_http, axum). The firewall prompts on the first listen beyond localhost.",
+      "linux": "The same Rust server.",
+      "ios": "NWListener, shared code; needs the local-network permission.",
+      "effort": "low",
+      "source": "learned"
+    },
+    {
+      "id": "accessibility-api",
+      "name": "Reading or controlling other apps",
+      "category": "system",
+      "detect": {
+        "symbols": [
+          "AXUIElement",
+          "AXIsProcessTrusted",
+          "CGEvent",
+          "CGWindowListCopyWindowInfo"
+        ]
+      },
+      "windows": "UI Automation (IUIAutomation), SendInput, EnumWindows. No permission prompt, but secure desktops are off limits.",
+      "linux": "AT-SPI. X11 allows input injection; Wayland mostly forbids it.",
+      "ios": "Not available.",
+      "effort": "high",
+      "source": "known"
+    },
+    {
+      "id": "fonts",
+      "name": "Bundled or system fonts",
+      "category": "ui",
+      "detect": {
+        "symbols": [
+          "Font.custom",
+          ".custom(",
+          "NSFont(name:",
+          "CTFontManagerRegisterFontsForURL",
+          ".monospaced",
+          "design: .rounded",
+          "design: .serif"
+        ]
+      },
+      "windows": "System and brand fonts aren't installed. Licence the brand fonts for Windows or choose fallbacks (Inter for SF/Graphik, Georgia for serifs, JetBrains Mono for SF Mono). Bundle them with the app.",
+      "linux": "As Windows.",
+      "ios": "As the Mac; bundle custom fonts in the app.",
+      "effort": "low",
+      "source": "learned"
+    },
+    {
+      "id": "combine-observation",
+      "name": "Observable state (Combine, @Published, @Observable)",
+      "category": "architecture",
+      "detect": {
+        "symbols": [
+          "@Published",
+          "ObservableObject",
+          "@Observable",
+          "@StateObject",
+          "@ObservedObject",
+          "@EnvironmentObject"
+        ]
+      },
+      "windows": "Rust: state behind a Mutex; after each change, emit an event that the web UI re-renders from (one snapshot struct serialised to JSON).",
+      "linux": "As Windows.",
+      "ios": "Shared code.",
+      "effort": "medium",
+      "source": "learned"
+    },
+    {
+      "id": "sqlite",
+      "name": "SQLite database (GRDB, SQLite.swift, Core Data)",
+      "category": "data",
+      "detect": {
+        "imports": [
+          "GRDB",
+          "SQLite",
+          "SQLite3",
+          "CoreData"
+        ]
+      },
+      "windows": "rusqlite (bundled SQLite) with the same schema and migrations, so a database copied between Mac and Windows opens on both. Core Data has no counterpart: export its model to a plain SQLite schema first.",
+      "linux": "As Windows.",
+      "ios": "Same library as the Mac.",
+      "effort": "medium",
+      "source": "known",
+      "note": "Keep table and column names identical; port the migrations in order and test them on a copy of a real Mac database."
+    }
+  ]
+}

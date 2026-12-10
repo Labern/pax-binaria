@@ -1,0 +1,5 @@
+[
+  { "id": "signed-out-2026-12-10", "title": "Reported signed out of Claude soon after first sign-in", "found": "windows", "platforms": ["windows"], "status": "open",
+    "check": "Sign in, use the app for a day across restarts; the popover keeps showing live figures and never asks to sign in again. Logs: %APPDATA%\\ClaudeUsageMonitor (fetch entries stay ok:true).",
+    "notes": "Not reproduced: cookies.json held the session and every fetch after sign-in succeeded. Waiting for what the user saw." }
+]
