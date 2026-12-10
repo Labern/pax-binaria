@@ -153,6 +153,7 @@ For porting an existing app to another platform. They don't change how a new app
 
 - **The original's output is the oracle.** Run both versions on real inputs and diff every file they write, byte for byte (`tools/parity/parity.sh`). The TypeScript → Rust port of `binaria` matched on five codebases on its first run this way, and the diff, not reading, is what says so.
 - **Port the host language's quirks, not just the logic.** Output from JavaScript depends on `String(number)` (no `.0`, exponents past 1e21), `JSON.stringify` (key order, escapes), `localeCompare` (case-insensitive, punctuation first), `\w` being ASCII, and `slice` counting UTF-16 units. Each needs a small function in the port (`crates/binaria/src/js.rs`).
+- **Check that a test run ran something.** `node --test test/` (a folder) quietly runs zero tests on Node 22 and fails on Node 24; give it a pattern, `node --test "test/*.test.ts"`. A green run with no tests in it proves nothing.
 - **Freeze the original once parity holds,** and retire it at the first intended difference. Keeping two copies in step costs more than the proof is worth after that.
 
 ### Windows tooling gotchas
