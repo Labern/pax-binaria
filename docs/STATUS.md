@@ -62,7 +62,7 @@ Repo `Labern/usage`, branch `windows/port`, folder `windows/`. The full write-up
 - `crates/binaria-desktop`: the Windows shell code, used by Usage.
 
 **Next, in order:**
-1. More ready-made modules in `binaria-desktop`: global shortcuts, open at login, and the keychain as Windows Credential Manager. (A parallel cloud session took this on 2026-12-10.)
+1. More ready-made modules in `binaria-desktop`: global shortcuts, open at login, and the keychain as Windows Credential Manager.
 2. Closures and collections in the test translator, in the Rust tool. This retires the TypeScript (see above). Measure it with `tools/prove/usage.sh`: trailing closures alone hold back 8 of Usage's 17 ignored tests; Combray's biggest blockers are `Archive.save(…)` methods (18) and `=` assignments (15).
 3. Rust and C++ readers plus a Swift writer, for Windows → Mac. A C++ writer too (the owner wants C++ available everywhere; Rust → C++ can be transpiled later).
 4. Generating screens from SwiftUI, checked by screenshot.
