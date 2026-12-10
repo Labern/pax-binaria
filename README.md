@@ -1,8 +1,8 @@
 # Pax Binaria
 
-*The bit is the lingua franca of computing.*
+*The bit is the lingua franca of computing.* Pax Binaria: the peace of the bit.
 
-Pax Binaria (Binaria for short) ports apps between Mac, Windows and Linux/UNIX, in any direction, then to iOS and iPadOS. The name is the point: underneath every platform is the same universal bit. The command is `binaria`. It doesn't guess a whole app in one go. It does the mechanical parts for you, and it proves the port matches the original with the original's own tests, numbers and bugs.
+Pax Binaria (Binaria for short) ports apps between platforms in any direction. It starts with Mac, Windows and Linux/UNIX, then covers iPhone, iPad and Android. The name is the point: underneath every platform is the same universal bit. The command is `binaria`. It doesn't guess a whole app in one go. It does the mechanical parts for you, and it proves the port matches the original with the original's own tests, numbers and bugs.
 
 Prototype, December 2026. It was built while porting Usage (SwiftUI → Tauri) and checked against that hand-made port.
 
@@ -34,6 +34,14 @@ On Usage, translating the logic was the small part. The time went into the platf
 - **Native, not a virtual machine.** Today the usual answer to "this app is Mac-only" is a VM or an emulation layer: a whole second operating system, its licence and memory, to run one program, and an app that never feels at home. A port is a native app: it starts in a moment, sits in the taskbar or menu bar like everything else, and uses the platform's own sign-in, notifications and look.
 - **What it can and can't unlock.** Porting needs the source code. Pax Binaria lets anyone with the source ship to every platform cheaply: makers, and the communities around open-source apps. It can't port a closed app without its maker. The way to reach those apps is to make porting cheap enough that their makers do it themselves.
 - **Built to be shared.** A plain CLI with no dependencies and readable output. The knowledge base is a JSON file anyone can extend, and every answer in it is marked as either *learned* on a real port or *known*.
+
+## Why not just a web app?
+
+Most teams that want to be on every platform build one web app and wrap it, because a separate native app for each platform costs too much. The wrapper gives up what makes an app feel at home: menu bar and tray items, popovers, global shortcuts, the platform's own sign-in, notifications and look, and the speed of native drawing.
+
+Pax Binaria makes the native route cheap instead. It also doesn't insist on purity. Usage's Windows port keeps web-drawn screens, inside a native Rust shell that does the platform's parts natively. Pax Binaria lets each app choose where to be native and where to share, and the checks prove it still matches the original either way.
+
+It works **with or without AI**. The `binaria` commands are plain, repeatable tools: scan, extract, translate and check. Whatever they can't do yet is listed with the reason (an ignored test, an unanswered feature), and a person or an AI assistant finishes it from that list.
 
 ## What it does today
 

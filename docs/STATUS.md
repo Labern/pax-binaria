@@ -65,6 +65,21 @@ Repo `Labern/usage`, branch `windows/port`, folder `windows/`. The full write-up
 4. Generating screens from SwiftUI, checked by screenshot.
 5. Linux/UNIX as a full target.
 
+**Platforms, in the owner's words "truly the Universal Bit, the peace of the bit":**
+- now: Mac, Windows and Linux/UNIX
+- then: iPhone, iPad and Android, and Linux more generally
+
+The knowledge base has a Windows, Linux and iOS answer per feature. Android (and iPadOS where it differs from iOS) needs adding.
+
+**Worked example (owner's idea, 2026-12-10):** Usage shown on both platforms, side by side, with how its Swift became Rust, layer by layer:
+1. the logic, with its tests
+2. the screens, from their numbers
+3. the platform parts, from `binaria-desktop`
+
+Keep it simple: one way to run it, with or without AI, that gets your app onto another platform. It needs Mac screenshots of Usage from the owner; the Windows ones can be grabbed on the PC.
+
+**Positioning:** most people make web apps rather than separate native apps, because native per platform costs too much. Pax Binaria makes native affordable, and allows a mix: Usage on Windows has a native shell with web-drawn screens.
+
 **Then:** the logo (the owner's ideas first), and a page on the company site.
 
 ## The next ports
