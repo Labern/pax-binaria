@@ -47,6 +47,7 @@ This doesn't change how any one app is designed or built. It's about getting eac
 12. **Most people make web apps, not native ones,** because native per platform costs too much. So Pax Binaria makes native cheap, allows a mix (Usage on Windows is a native shell with web-drawn screens), and works with or without AI.
 13. **"Truly the Universal Bit":** iPhone, iPad, Android and Linux in general. The mission became *native performance, universal application*.
 14. **"It must work on Windows as well as Mac as well as Linux."** The tool itself went native: the TypeScript prototype was ported to Rust and proven byte for byte against the original on Usage, Combray and Focus. The owner weighed C++ seriously (they're learning it and reserve the right to use any or all of C++, Rust and Swift), then chose Rust as the best option, with Rust → C++ transpiling left for later.
+15. **"A test of the app could be building itself in the other."** An app's proof, and its tutorial, can be the app rebuilding itself on the other platform: the user builds the app *in* the app. Pax Binaria already did this once, porting its own TypeScript to Rust and proving the port by matching its own output byte for byte. That port is the natural first chapter. (For later.)
 
 ## The logic
 

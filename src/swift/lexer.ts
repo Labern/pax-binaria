@@ -94,6 +94,8 @@ export function lex(src: string): Token[] {
           i = j + 1;
           continue;
         }
+        // Swift reads a CRLF line ending inside a literal as "\n".
+        if (src[i] === "\r" && src[i + 1] === "\n") { i++; continue; }
         if (src[i] === "\n") line++;
         value += src[i];
         i++;

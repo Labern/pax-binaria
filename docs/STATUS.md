@@ -55,6 +55,7 @@ Repo `Labern/usage`, branch `windows/port`, folder `windows/`. The full write-up
 **What works:**
 - `binaria` is now **one native Rust binary** (`crates/binaria`) for Windows, macOS and Linux, with the knowledge base built in. CI (`.github/workflows/binaria.yml`) builds and tests it on all three on every push, and keeps each build as a download.
 - It's a proven port of the TypeScript original: the same reports, JSON and Rust, byte for byte, on Usage (`master` and `windows/port`), Combray, Focus and all of Clean (`tools/parity/parity.sh`). The TypeScript in `src/` is frozen and stays only until the first change that makes them differ; then delete `src/`, `test/*.ts`, `package.json` and the parity step in CI.
+- Swift string literals with Windows (CRLF) line endings now read as Swift reads them. Before, `binaria tests` on a Windows checkout wrote Rust that didn't compile; CI on Windows found it. Fixed in both the Rust and the frozen TypeScript, so they still match.
 - `tools/prove/usage.sh` turns the Usage proof into one command, run in CI on all three platforms: translate, compile against the real `core.rs`, run. 41 pass, 0 fail.
 - `binaria scan`, `design`, `tests` (Swift → Rust) and `checks`.
 - 41 of Usage's 58 tests translate, compile against the real port and pass.
@@ -67,6 +68,8 @@ Repo `Labern/usage`, branch `windows/port`, folder `windows/`. The full write-up
 3. Rust and C++ readers plus a Swift writer, for Windows → Mac. A C++ writer too (the owner wants C++ available everywhere; Rust → C++ can be transpiled later).
 4. Generating screens from SwiftUI, checked by screenshot.
 5. Linux/UNIX as a full target.
+
+**Later (owner's idea, 2026-12-10):** a tutorial where the user builds the app in the app. Each app's test is it rebuilding itself on the other platform. Pax Binaria's own TypeScript → Rust port, proven by `tools/parity/parity.sh`, is the first worked chapter.
 
 **Platforms, in the owner's words "truly the Universal Bit, the peace of the bit":**
 - now: Mac, Windows and Linux/UNIX

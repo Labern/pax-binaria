@@ -28,7 +28,11 @@ TOML
 cp "$usage/windows/src-tauri/src/core.rs" "$work/proof/src/core.rs"
 cp "$work/out/tests.rs" "$work/proof/src/binaria_tests.rs"
 printf 'pub mod core;\n#[cfg(test)]\nmod binaria_tests;\n' > "$work/proof/src/lib.rs"
-result="$(cd "$work/proof" && cargo test --lib binaria_tests 2>&1 | grep 'test result')"
+log="$(cd "$work/proof" && cargo test --lib binaria_tests 2>&1)" || true
+result="$(echo "$log" | grep 'test result' || true)"
+if [[ -z "$result" ]]; then
+  echo "The translated tests didn't compile against the port:"; echo "$log" | grep -E '^(error|warning: unused)' -A4 | head -60; exit 1
+fi
 echo "$result"
 passed="$(echo "$result" | sed -E 's/.* ([0-9]+) passed; ([0-9]+) failed.*/\1/')"
 failed="$(echo "$result" | sed -E 's/.* ([0-9]+) passed; ([0-9]+) failed.*/\2/')"

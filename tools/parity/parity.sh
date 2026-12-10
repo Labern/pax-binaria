@@ -2,10 +2,11 @@
 # Proves the Rust `binaria` matches the TypeScript original, output for output.
 # Runs every command on an app with both tools and diffs every file they write.
 #   tools/parity/parity.sh <app dir> [--rust port.rs] [--use crate::x::*] [--port dir]
-# Needs Node 23.6+ and cargo. Exit code 0 means byte-for-byte identical.
+# Needs Node 23.6+ and cargo, and runs in bash 3.2 (macOS) or later. Exit code 0 means byte-for-byte identical.
 set -u
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
 app="$1"; shift
+nextra=$#
 extra=("$@")
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -27,11 +28,11 @@ run() { # name, then the command's arguments
 }
 run scan   scan   "$app" --target all
 run design design "$app"
-run tests  tests  "$app" --to rust "${extra[@]}"
+run tests  tests  "$app" --to rust ${extra[@]+"${extra[@]}"}
 target_args=()
-for ((i = 0; i < ${#extra[@]}; i++)); do
+for ((i = 0; i < nextra; i++)); do
   [[ "${extra[$i]}" == "--use" ]] && { i=$((i + 1)); continue; }
   target_args+=("${extra[$i]}")
 done
-run checks checks "$app" --target windows "${target_args[@]}"
+run checks checks "$app" --target windows ${target_args[@]+"${target_args[@]}"}
 exit $fail

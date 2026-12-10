@@ -340,6 +340,11 @@ pub fn lex(src: &str) -> Vec<Token> {
                     i = j + 1;
                     continue;
                 }
+                // Swift reads a CRLF line ending inside a literal as "\n".
+                if s[i] == '\r' && s.get(i + 1) == Some(&'\n') {
+                    i += 1;
+                    continue;
+                }
                 if s[i] == '\n' {
                     line += 1;
                 }
@@ -584,6 +589,13 @@ mod tests {
         let call = t.iter().position(|x| x.text == "(").unwrap();
         let labels: Vec<_> = split_args(&t, call).into_iter().map(|a| a.label).collect();
         assert_eq!(labels, vec![Some("fromLine".to_string()), None]);
+    }
+
+    #[test]
+    fn crlf_line_endings_read_as_swift_reads_them() {
+        let t = lex("let s = \"\"\"\r\n    a\r\n    b\r\n    \"\"\"\r\nlet x = 1\r\n");
+        assert_eq!(t[3].value.as_deref(), Some("a\nb"));
+        assert_eq!(t.last().unwrap().line, 5);
     }
 
     #[test]
