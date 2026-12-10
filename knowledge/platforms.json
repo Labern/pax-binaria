@@ -18,7 +18,17 @@
       "ios": "No equivalent. Use a widget, Live Activity or in-app screen.",
       "effort": "high",
       "source": "learned",
-      "note": "Usage: windows/src-tauri/src/strip.rs"
+      "note": "Usage: windows/src-tauri/src/strip.rs",
+      "modules": {
+        "windows": [
+          "binaria_desktop::geometry::item_frame",
+          "binaria_desktop::windows::taskbar",
+          "binaria_desktop::windows::make_overlay",
+          "binaria_desktop::windows::keep_on_top",
+          "binaria_desktop::windows::full_screen_app_in_front",
+          "binaria_desktop::windows::usable_work_area"
+        ]
+      }
     },
     {
       "id": "notch-fit",
@@ -37,7 +47,13 @@
       "ios": "Not applicable.",
       "effort": "medium",
       "source": "learned",
-      "note": "Usage: room_for() in strip.rs"
+      "note": "Usage: room_for() in strip.rs",
+      "modules": {
+        "windows": [
+          "binaria_desktop::windows::taskbar_buttons_end",
+          "binaria_desktop::geometry::room_for"
+        ]
+      }
     },
     {
       "id": "popover",
@@ -55,7 +71,13 @@
       "ios": ".popover becomes a sheet on iPhone and stays a popover on iPad.",
       "effort": "medium",
       "source": "learned",
-      "note": "Usage: popover_frame() in windows.rs"
+      "note": "Usage: popover_frame() in windows.rs",
+      "modules": {
+        "windows": [
+          "binaria_desktop::geometry::popover_frame",
+          "binaria_desktop::windows::usable_work_area"
+        ]
+      }
     },
     {
       "id": "global-hotkey",
@@ -165,7 +187,12 @@
       "linux": "Use symbolic icons where the desktop supports them; otherwise as Windows.",
       "ios": "Works as on the Mac.",
       "effort": "low",
-      "source": "learned"
+      "source": "learned",
+      "modules": {
+        "windows": [
+          "binaria_desktop::windows::light_taskbar"
+        ]
+      }
     },
     {
       "id": "core-graphics",

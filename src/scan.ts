@@ -11,6 +11,8 @@ export interface Feature {
   detect: { imports?: string[]; symbols?: string[] };
   windows: string; linux: string; ios: string;
   effort: "low" | "medium" | "high"; source: "learned" | "known"; note?: string;
+  /** Ready-made code for this feature, per platform: crate::path items. */
+  modules?: Partial<Record<"windows" | "linux" | "ios", string[]>>;
 }
 
 export interface Hit { file: string; line: number; text: string }
@@ -130,7 +132,11 @@ export function scanReport(r: ScanResult, target: "windows" | "linux" | "ios" | 
     out.push(`### ${f.name} (${f.effort} effort, ${f.source})`, "");
     out.push(`${hits.length} place${hits.length === 1 ? "" : "s"} in ${files.length} file${files.length === 1 ? "" : "s"}: ${files.slice(0, 6).join(", ")}${files.length > 6 ? ", …" : ""}`, "");
     const targets = target === "all" ? (["windows", "linux", "ios"] as const) : [target];
-    for (const t of targets) out.push(`- **${t[0].toUpperCase() + t.slice(1)}:** ${f[t]}`);
+    for (const t of targets) {
+      out.push(`- **${t[0].toUpperCase() + t.slice(1)}:** ${f[t]}`);
+      const mods = f.modules?.[t];
+      if (mods?.length) out.push(`  - **Ready-made:** ${mods.map((m) => "`" + m + "`").join(", ")}`);
+    }
     if (f.note) out.push(`- **Precedent:** ${f.note}`);
     out.push("", "<details><summary>Where</summary>", "", ...hits.slice(0, 12).map((h) => `- \`${h.file}:${h.line}\` ${h.text.slice(0, 110).replace(/\|/g, "\\|")}`), hits.length > 12 ? `- … ${hits.length - 12} more` : "", "</details>", "");
   }

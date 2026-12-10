@@ -1,6 +1,8 @@
 # Pax Binaria
 
-A tool that ports apps between Mac, Windows and Linux/UNIX, in any direction, then to iOS and iPadOS. The name is the point: underneath every platform is the same universal bit. The command is `binaria`. It doesn't guess a whole app in one go. It does the mechanical parts for you, and it proves the port matches the original with the original's own tests, numbers and bugs.
+*The bit is the lingua franca of computing.*
+
+Pax Binaria (Binaria for short) ports apps between Mac, Windows and Linux/UNIX, in any direction, then to iOS and iPadOS. The name is the point: underneath every platform is the same universal bit. The command is `binaria`. It doesn't guess a whole app in one go. It does the mechanical parts for you, and it proves the port matches the original with the original's own tests, numbers and bugs.
 
 Prototype, December 2026. It was built while porting Usage (SwiftUI → Tauri) and checked against that hand-made port.
 
@@ -13,7 +15,13 @@ Prototype, December 2026. It was built while porting Usage (SwiftUI → Tauri) a
 
 On Usage, translating the logic was the small part. The time went into the platform layer: menu bar text, the popover, the taskbar, sign-in and DPI. Then it went into making the screens match. So the plan attacks those parts in that order:
 
-- **Ready-made platform modules, not just knowledge.** Every Mac idiom we solve once becomes reusable code for the target. Examples: menu bar text as a taskbar window, popovers as anchored windows, global shortcuts, open at login, the keychain as Windows Credential Manager, template images. The next port links that code instead of re-solving the problem. Usage's Windows code is the first source of these modules.
+- **Ready-made platform modules, not just knowledge.** Every Mac idiom we solve once becomes reusable code for the target, so the next port links that code instead of re-solving the problem. The first set is in [`crates/binaria-desktop`](crates/binaria-desktop), taken from Usage's Windows port, which now uses it:
+  - menu bar text as a taskbar window, with the room measured
+  - popovers that open from the taskbar on any edge
+  - stepping aside for full-screen apps
+  - the taskbar's light or dark theme
+
+  `binaria scan` names the ready-made code for each feature it finds. Next to add: global shortcuts, open at login, and the keychain as Windows Credential Manager.
 - **Screens from numbers.** Write SwiftUI layouts out as HTML and CSS, using the extracted design values. Then compare each screen with the original by screenshot, so "looks identical" becomes a check, not a feeling.
 - **Logic, translated and proven.** Translate function by function. The original's tests, translated, show that the port computes the same results.
 - **One check list per port** covering logic, screens, platform and bugs. A bug fixed on one platform is re-checked on all of them.
@@ -23,6 +31,7 @@ On Usage, translating the logic was the small part. The time went into the platf
 
 - **Linux/UNIX is a full platform, not an afterthought.** macOS is itself a UNIX, so Mac and Linux share more underneath than Mac and Windows do. A Tauri port's Rust core, its tests and its web screens build on Linux unchanged. Linux also runs in the cloud, so much of a port's work can be done and checked there.
 - **Two-way by design.** Code is read into a shared middle: behaviour (test cases), look (design tokens), capabilities (platform features) and history (bugs). It's written out from there for the target. Windows → Mac means a Rust, C# or C++ reader plus a Swift writer, on the same middle and the same knowledge base.
+- **Native, not a virtual machine.** Today the usual answer to "this app is Mac-only" is a VM or an emulation layer: a whole second operating system, its licence and memory, to run one program, and an app that never feels at home. A port is a native app: it starts in a moment, sits in the taskbar or menu bar like everything else, and uses the platform's own sign-in, notifications and look.
 - **What it can and can't unlock.** Porting needs the source code. Pax Binaria lets anyone with the source ship to every platform cheaply: makers, and the communities around open-source apps. It can't port a closed app without its maker. The way to reach those apps is to make porting cheap enough that their makers do it themselves.
 - **Built to be shared.** A plain CLI with no dependencies and readable output. The knowledge base is a JSON file anyone can extend, and every answer in it is marked as either *learned* on a real port or *known*.
 
