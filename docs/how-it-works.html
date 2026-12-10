@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>porting-kit: how it works</title>
+<style>
+  @page { size: A4; margin: 11mm 13mm; }
+  * { box-sizing: border-box; }
+  body { font: 9pt/1.33 "Segoe UI", Inter, system-ui, sans-serif; color: #111; margin: 0; }
+  h1 { font-size: 19pt; font-weight: 650; letter-spacing: -0.02em; margin: 0; }
+  .sub { color: #555; font-size: 10.5pt; margin: 2px 0 10px; }
+  h2 { font-size: 10.3pt; font-weight: 650; margin: 8px 0 3px; padding-bottom: 2px; border-bottom: 1px solid #111; }
+  p { margin: 0 0 5px; }
+  ul { margin: 0 0 5px; padding-left: 15px; }
+  li { margin: 1px 0; }
+  code { font: 8.6pt Consolas, "JetBrains Mono", monospace; background: #f1f1f1; padding: 0 3px; border-radius: 2px; }
+  .lede { font-size: 10.2pt; border-left: 3px solid #111; padding-left: 9px; margin: 6px 0 4px; }
+  .flow { display: grid; grid-template-columns: 1fr 26px 1.25fr 26px 1fr; align-items: stretch; margin: 6px 0 4px; }
+  .box { border: 1px solid #111; border-radius: 6px; padding: 6px 8px; }
+  .box.mid { background: #111; color: #fff; }
+  .box b { display: block; font-size: 9.6pt; margin-bottom: 2px; }
+  .box div { font-size: 8.4pt; line-height: 1.35; }
+  .box.mid div { color: #ddd; }
+  .arrow { display: flex; align-items: center; justify-content: center; font-size: 15pt; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin: 2px 0 4px; }
+  th, td { text-align: left; padding: 2px 5px 2px 0; border-bottom: 1px solid #ddd; vertical-align: top; }
+  th { font-weight: 600; border-bottom: 1px solid #111; }
+  .num { font-weight: 650; }
+  .foot { margin-top: 8px; color: #555; font-size: 8.2pt; border-top: 1px solid #ddd; padding-top: 4px; }
+</style>
+</head>
+<body>
+
+<h1>porting-kit</h1>
+<div class="sub">Ports apps between platforms, in either direction, and proves the port matches the original.</div>
+
+<p class="lede">Every platform speaks its own language: Swift and SwiftUI on the Mac, Rust, C++ and web views on Windows and Linux. Underneath, apps mostly say the same things: <i>compute this</i>, <i>look like this</i>, <i>use this system feature</i>, <i>never do that again</i>. porting-kit reads an app into that common ground and writes it back out for another platform. Then it checks the result against the original.</p>
+
+<h2>The idea: a shared middle, not a translator for each pair</h2>
+<div class="flow">
+  <div class="box"><b>Readers</b><div>One per source language. Swift today; Rust and C++ next. Each reads code into the middle.</div></div>
+  <div class="arrow">→</div>
+  <div class="box mid"><b>The middle</b><div><b style="display:inline">Behaviour</b>: test cases (calls, values, expectations).<br><b style="display:inline">Look</b>: design tokens (colours, fonts, spacing, timings).<br><b style="display:inline">Capabilities</b>: platform features, with each platform's answer.<br><b style="display:inline">History</b>: bugs, and differences made on purpose.</div></div>
+  <div class="arrow">→</div>
+  <div class="box"><b>Writers + checks</b><div>One per target. Rust tests, CSS and a check list today; Swift next. That makes Windows → Mac work too.</div></div>
+</div>
+<p>Adding a platform means adding one reader and one writer. It doesn't mean a new translator for every pair of platforms. The middle carries <b>what the app means</b>, not how one platform spells it.</p>
+
+<div class="cols">
+<div>
+<h2>Logically: how a port is done</h2>
+<ul>
+  <li><b>The original is the specification.</b> The port matches its behaviour, look and wording. It changes only where the target platform can't do what the original does, and each such change is written down.</li>
+  <li><b>Three layers, in order.</b> First the pure logic, proven by the original's own tests. Then the screens, compared side by side at real size. Then the platform plumbing, checked on the real machine.</li>
+  <li><b>Proof, not resemblance.</b> Every port gets one check list in four parts:
+    <ul>
+      <li><b>Logic:</b> the translated tests.</li>
+      <li><b>Screens:</b> each view.</li>
+      <li><b>Platform:</b> each system feature.</li>
+      <li><b>Bugs:</b> every bug found on any platform, re-checked on all of them.</li>
+    </ul>
+    Expected differences (a tray instead of a menu bar) are recorded once, so they aren't reported again as faults.</li>
+  <li><b>Knowledge compounds.</b> Each port teaches the shared knowledge base, for example "Windows has no menu bar text: put a small window on the taskbar before the tray". The next port starts from that answer.</li>
+</ul>
+</div>
+<div>
+<h2>Technically: what runs</h2>
+<ul>
+  <li><b>No dependencies:</b> TypeScript run directly by Node 23.6 or later.</li>
+  <li><b>Swift reader:</b> a full lexer, then an expression tree for the supported subset, plus declarations (functions with labels and defaults, structs, enums).</li>
+  <li><b>Fitting to the real port:</b> it reads the port's own signatures and adapts each call to them: argument order, <code>Option</code>, <code>&amp;str</code>, parameters the port added, <code>NSRect</code> → <code>Rect</code>, and <code>[String: Any]</code> → JSON.</li>
+  <li><b>Honest output:</b> a test it can't translate is still written out, switched off, with the reason. The output always compiles, and the reasons rank what to teach it next.</li>
+  <li><b>Knowledge base:</b> <code>platforms.json</code>, about 28 features. Each says how to detect it and gives an answer per platform, marked as <i>learned</i> on a real port or <i>known</i>.</li>
+  <li><b>Commands:</b>
+    <ul>
+      <li><code>scan</code>: features and kinds of code.</li>
+      <li><code>design</code>: tokens and CSS.</li>
+      <li><code>tests</code>: Rust tests.</li>
+      <li><code>checks</code>: the check list.</li>
+    </ul></li>
+</ul>
+</div>
+</div>
+
+<h2>First results</h2>
+<table>
+  <tr><th style="width:13%">App</th><th style="width:27%">Source</th><th>Result</th></tr>
+  <tr><td>Usage</td><td>SwiftUI menu bar app, 28 files</td><td><span class="num">41 of 58</span> tests translated, compiled against the hand-made Windows port and passed. None failed.</td></tr>
+  <tr><td>Combray</td><td>SwiftUI + SQLite, 47 files</td><td><span class="num">53 of 122</span> tests translated. There's no port yet, so they haven't been compiled or run.</td></tr>
+  <tr><td>Usage, checks</td><td>Windows target</td><td>65 checks: 2 logic, 47 screens, 15 platform, 1 bug. Five planned differences are recorded.</td></tr>
+</table>
+
+<h2>Next</h2>
+<p><b>1.</b> Closures and collections: most of what's left. <b>2.</b> Rust and C++ readers plus a Swift writer, for Windows → Mac. <b>3.</b> Translate the logic itself, function by function, with the translated tests as the check. <b>4.</b> Screens: SwiftUI view trees to HTML and CSS, compared by screenshot. <b>5.</b> Linux and iOS targets.</p>
+
+<div class="foot">github.com/Labern/porting-kit · Built during the Usage Mac → Windows port. Working name, December 2026; name and logo to come.</div>
+</body>
+</html>

@@ -65,4 +65,4 @@ A Mac → Windows port reads Swift and writes Rust, TypeScript and CSS. A Window
 3. **Logic translation.** The same expression translator, applied to plain-logic files function by function. The translated tests check it.
 4. **Make the knowledge base two-way.** Today each feature starts from the Mac. Each should instead name every platform's way of doing it.
 5. **Screens.** SwiftUI view trees to HTML and CSS with the extracted numbers, plus a side-by-side screenshot comparison for the screens checks.
-6. Its own repo, name and logo. Then a page on the company site.
+6. Name and logo, then a page on the company site. One-page overview: [docs/how-it-works.pdf](docs/how-it-works.pdf).
