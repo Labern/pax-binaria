@@ -9,7 +9,7 @@ The hand-over for every port and for Pax Binaria itself, kept in the repo so any
   - Code is in `D:\src\Labern\<repo>` on a Dev Drive.
   - It's set up by the scripts in [`tools/windows-setup`](../tools/windows-setup).
 - **Cloud sessions:** these run Linux. Pax Binaria's CLI, its tests and `binaria-desktop`'s maths all run there. Windows-only code and on-screen checks need the PC.
-- **On a new machine:** clone this repo, then run `tools/claude/install.sh` (Mac, Linux) or `tools/claude/install.ps1` (Windows). That puts the [porting lessons](porting-lessons.md) into `~/.claude/CLAUDE.md`, so every Claude session there has them.
+- **On a new machine,** run `tools/claude/install.sh` (Mac, Linux) or `tools/claude/install.ps1` (Windows) once. That puts the [memory](MEMORY.md) into `~/.claude/CLAUDE.md` and installs the `/pax-binaria` skill, so any session there can be started with **"Pick up Pax Binaria"**. Cloud sessions opened on this repo get both from its `CLAUDE.md`.
 
 ## Working agreements
 
@@ -80,7 +80,7 @@ Keep it simple: one way to run it, with or without AI, that gets your app onto a
 
 **Positioning:** most people make web apps rather than separate native apps, because native per platform costs too much. Pax Binaria makes native affordable, and allows a mix: Usage on Windows has a native shell with web-drawn screens.
 
-**Then:** the logo (the owner's ideas first), and a page on the company site.
+**Next, on the Mac, led by the owner:** the logo, then the company site, with Pax Binaria added as a product. The drafts are in `docs/site-copy.md`.
 
 ## The next ports
 

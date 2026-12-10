@@ -2,6 +2,8 @@
 
 *The bit is the lingua franca of computing.* Pax Binaria: the peace of the bit.
 
+**Native performance, universal application.** The goal for every app: run on as many platforms as possible and give up none of its native performance. Free to all.
+
 Pax Binaria (Binaria for short) ports apps between platforms in any direction. It starts with Mac, Windows and Linux/UNIX, then covers iPhone, iPad and Android. The name is the point: underneath every platform is the same universal bit. The command is `binaria`. It doesn't guess a whole app in one go. It does the mechanical parts for you, and it proves the port matches the original with the original's own tests, numbers and bugs.
 
 Prototype, December 2026. It was built while porting Usage (SwiftUI → Tauri) and checked against that hand-made port.

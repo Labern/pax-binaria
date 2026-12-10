@@ -1,10 +1,85 @@
-# Porting apps between platforms: lessons learned
+# Pax Binaria: memory
 
-These notes are for **porting** an existing app to another platform (Mac → Windows first; iOS, iPadOS and others later). They don't change how a new app is designed or built: build each app the way its own project calls for, and use these only to make a port faster and more faithful. Learned porting Usage (Labern/usage, SwiftUI → Tauri) in December 2026; the full write-up is `windows/PORTING.md` on that repo's `windows/port` branch. Add to these notes after each port.
+*The bit is the lingua franca of computing.* Pax Binaria: the peace of the bit.
 
-The canonical copy lives in Pax Binaria (github.com/Labern/pax-binaria, `docs/porting-lessons.md`). `tools/claude/install.sh` (Mac, Linux) or `install.ps1` (Windows) puts it into `~/.claude/CLAUDE.md` on any machine; re-run it to update.
+This is the one place for what this project knows: the mission, how the ideas came about, the logic behind the design, the decisions, and every porting lesson. It's read by every Claude session on any machine (installed into `~/.claude/CLAUDE.md` by `tools/claude/install.sh` or `install.ps1`), and by any session opened in this repo. Where things stand right now is in `docs/STATUS.md`.
 
-## Approach
+**To pick the work up anywhere,** say **"Pick up Pax Binaria"** (or type `/pax-binaria`) in any session.
+
+## Mission
+
+**Native performance, universal application.** Pax Binaria is the ultimate goal and tool for every app: it should work on as many platforms as possible and give up none of its native performance.
+
+- **No platform is out of scope.** It starts with Mac, Windows and Linux/UNIX, then iPhone, iPad and Android. The company does everything, so its apps should too.
+- **Free to all.** It was built to port the company's own apps first, starting with Usage, then given to everyone so nobody is locked out of a helpful app by the computer they own.
+- **The two problems it solves:**
+  1. Moving our own apps between platforms with the most functionality in the least time.
+  2. Doing it in every direction, for everyone.
+
+This doesn't change how any one app is designed or built. It's about getting each app everywhere, natively.
+
+## How the ideas came about (December 2026)
+
+1. **A Windows PC was set up for porting:** "SAL", Windows 11 25H2, with a Dev Drive and the toolchain (`tools/windows-setup`). The rule: Claude ports, the owner does the user testing.
+2. **Usage was ported first,** from SwiftUI on the Mac to Tauri 2 on Windows. The requirement was "identical to the Mac as far as humanly possible", opened with Ctrl+E or from the tray. The logic took little time. The time went into the platform:
+   - menu bar text that Windows doesn't have (solved with a window on the taskbar, measured to fit)
+   - auto-hide, and full-screen false alarms
+   - Explorer restarts
+   - the Windows 11 25H2 taskbar rules
+   - high DPI, and the icon
+3. **The lessons were written down** (`windows/PORTING.md` in Usage, and the lessons below), to make the next port faster without changing how apps are built.
+4. **The owner's next asks:**
+   - port every app
+   - a download page with every platform side by side
+   - work from any machine
+   - a porting tool, perhaps as a product
+   - iOS and iPad later
+   - and to see whether Linux, being close to Windows for a Tauri port, lets more work happen in the cloud.
+5. **A prototype was built and tested against the hand-made Usage port.**
+   - It scans an app's platform features and extracts its design values.
+   - It translates its tests from Swift to Rust: 41 of 58 compiled and passed against the real port.
+6. **"A test suite just for the ports",** covering functionality, UI and bugs, while expecting some platform differences. This became `binaria checks`, with expected differences recorded so they aren't reported again as faults.
+7. **"Port in EITHER direction":** the thing other cross-platform tools haven't done. That led to the shared-middle design: one reader per language and one writer per target, not a translator for every pair of platforms.
+8. **The name.** It came from peace between nations (Pax) and a lingua franca. Pax Lacus, Pax Malum and Lingua Binaria were considered, and then **Pax Binaria** was chosen: the bit is what every platform has in common. The command is `binaria`, because `pax` is taken.
+9. **The real question:** maximum functionality in minimum time for our apps, plus the reverse direction for everyone. Since the platform layer was where the time went, solved platform problems became **ready-made code** (`crates/binaria-desktop`). Usage now uses it.
+10. **Native, not a virtual machine.** A port is a real app on each platform, not a second operating system running one program.
+11. **"I don't want to be locked behind any computer, ever."** All state, lessons and tools moved into this repo. An installer puts the memory into any machine's Claude, and a phrase picks the work up anywhere.
+12. **Most people make web apps, not native ones,** because native per platform costs too much. So Pax Binaria makes native cheap, allows a mix (Usage on Windows is a native shell with web-drawn screens), and works with or without AI.
+13. **"Truly the Universal Bit":** iPhone, iPad, Android and Linux in general. The mission became *native performance, universal application*.
+
+## The logic
+
+- **The original is the specification.** A port matches its behaviour, look and wording. It differs only where the platform can't do what the original does, and each difference is recorded.
+- **A shared middle, not a translator for each pair.** Code is read into four things:
+  - behaviour: test cases
+  - look: design tokens
+  - capabilities: platform features, with each platform's answer
+  - history: bugs, and differences made on purpose
+
+  Each target's code is written out from there. A new platform means one reader and one writer, and that's how any direction works.
+- **Three layers, in order:**
+  1. the logic, proven by the original's own tests
+  2. the screens, from their numbers, compared at real size
+  3. the platform parts, checked on the real machine
+- **Proof, not resemblance.** Each port has one check list: logic, screens, platform and bugs. A bug found on one platform is re-checked on all of them.
+- **Where the time really goes is the platform layer.** Every Mac idiom solved once becomes ready-made code for the target, so no port solves it twice.
+- **Honest output.** Whatever can't be translated yet is still written out, switched off, with the reason. The reasons show what to teach the tool next, and what a person or an AI should finish.
+- **Knowledge compounds.** The knowledge base marks each answer as *learned* on a real port or *known*. Every port adds to it.
+- **Porting needs the source.** Pax Binaria lets anyone with the source reach every platform cheaply. It reaches closed apps by making porting cheap enough that their makers do it themselves.
+
+## Decisions
+
+- **The name:** Pax Binaria, or Binaria for short. The command is `binaria`. The tagline is "the bit is the lingua franca of computing". The owner also liked Pax Binaria Universalis and Omni. Run a trademark search before using ™.
+- **The repo:** public, github.com/Labern/pax-binaria. It has no licence yet: choose one before calling it open source.
+- **Logo, site and product page:** for the owner to lead, on the Mac. The logo comes first, then the company site, with Pax Binaria added as a product.
+- **Ports:** each app gets a short-lived `windows/port` branch, with Windows code in `windows/`, merged back by pull request after user testing.
+- **Platform code:** ready-made code lives in `crates/binaria-desktop`. Apps pin it to a commit.
+
+## Porting lessons
+
+For porting an existing app to another platform. They don't change how a new app is designed or built; they make a port faster and more faithful. They were learned porting Usage (Labern/usage, SwiftUI → Tauri) in December 2026; the full write-up is `windows/PORTING.md` on that repo's `windows/port` branch. Add to them after each port.
+
+### Approach
 
 - **Start with Pax Binaria.** `binaria scan <app>` lists every platform feature the app uses, each with its answer and any ready-made code. `binaria tests` translates the source's tests. `binaria checks` builds the port's check list. Ready-made Windows shell code (taskbar text, popovers, full screen, theme) is in the `binaria-desktop` crate: link it instead of re-solving those problems.
 
@@ -23,7 +98,7 @@ The canonical copy lives in Pax Binaria (github.com/Labern/pax-binaria, `docs/po
 - **Verify on the real machine without taking it over:** use logs, pixel grabs of the screen, UI Automation (Windows' accessibility tree) and unit tests. Don't send keystrokes or clicks while the user is using the computer.
 - **Pull placement and layout maths out as pure functions** and test every case: screen edges, sizes, DPI, auto-hide. That proves cases the test machine can't show.
 
-## Swift → Rust / C++ / TypeScript
+### Swift → Rust / C++ / TypeScript
 
 - Swift `struct`/`enum` → Rust `struct`/`enum` with `#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]`. Swift `enum` with raw `String` values → `#[serde(rename_all = "camelCase")]` so saved JSON stays compatible with the Mac.
 - `Codable` with `try? decodeIfPresent(...) ?? default`, meaning a lenient decode that keeps working with newer or older files → a serde field that falls back to its default on unknown values. Keep field names identical so both apps read the same settings.
@@ -33,7 +108,7 @@ The canonical copy lives in Pax Binaria (github.com/Labern/pax-binaria, `docs/po
 - SwiftUI layout → HTML and CSS: `VStack`/`HStack` → flex column/row with `gap`; `.padding` → padding; `.font(.system(size:weight:))` → font-size and weight; `.foregroundStyle(.secondary)` → a secondary colour token; spring animations → the same response and damping in JS. Copy the numbers from the Swift; don't eyeball them.
 - Keep the source's explanatory comments when translating. They carry design decisions the port needs.
 
-## How Windows differs from the Mac
+### How Windows differs from the Mac
 
 - **Menu bar items don't exist.** The tray (notification area) holds icons only, no text. For menu-bar-style text, place a small always-on-top, no-activate tool window on the taskbar just before the tray. Re-assert topmost a few times a second; the taskbar comes forward when clicked.
 - **Measure the room instead of guessing.** Read where the taskbar's buttons end through UI Automation, and show the richest form that fits (full text, short, icon, nothing). It's the same idea as the Mac shrinking a menu bar item for the notch. Button count and alignment change the room all the time.
@@ -52,7 +127,7 @@ The canonical copy lives in Pax Binaria (github.com/Labern/pax-binaria, `docs/po
 - **Fonts:** Mac system and brand fonts aren't on Windows. Licence the brand fonts for Windows or pick close fallbacks (Inter for SF/Graphik, Georgia for serif display, JetBrains Mono for SF Mono, whose zero differs). Font smoothers like MacType must exclude each app's exe.
 - **Unsigned apps** are blocked by Smart App Control where it's on, and warned about by SmartScreen elsewhere. Shipping needs Authenticode signing (for example Microsoft Trusted Signing), the counterpart of Mac notarisation.
 
-## Tauri 2 / WebView2 specifics
+### Tauri 2 / WebView2 specifics
 
 - **Create windows from `async` commands.** A window built inside a synchronous command hangs its WebView2 forever, with no error.
 - **Build types:** `npx tauri build --debug --no-bundle` embeds the built pages. A plain `cargo build` debug points at the dev server.
@@ -60,7 +135,7 @@ The canonical copy lives in Pax Binaria (github.com/Labern/pax-binaria, `docs/po
 - **Window styles:** aux windows get `skip_taskbar`. Overlay windows get `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW` and `transparent(true)`.
 - **Screenshots:** see-through windows may not show in some screenshot tools. Check with a real screen grab (`Graphics.CopyFromScreen`) before concluding something isn't drawn.
 
-## Linux, and doing more of the work in the cloud (not yet tried: verify on the first Linux port)
+### Linux, and doing more of the work in the cloud (not yet tried: verify on the first Linux port)
 
 - **What carries over unchanged:** a Tauri port's Rust core, its tests and its web UI build for Linux too. Only the webview changes (WebKitGTK instead of WebView2). So the layers that took most of the porting time can be developed and tested on Linux.
 - **The cloud is Linux.** Cloud sessions and CI run Linux, not Windows or macOS. A port whose logic and screens build and pass tests on Linux can have most of its work done from the Mac via the cloud. Only the platform layer, and the final look, need the real Windows PC or Mac.
@@ -72,7 +147,7 @@ The canonical copy lives in Pax Binaria (github.com/Labern/pax-binaria, `docs/po
   - Packaging: AppImage, .deb, Flatpak.
 - **Cross-building:** Windows binaries can be compiled from Linux (for example cargo-xwin), but WebView2 behaviour and the look still have to be checked on Windows.
 
-## Windows tooling gotchas
+### Windows tooling gotchas
 
 - In Windows PowerShell 5.1, `Set-Content` and `ReadAllText` default to ANSI and garble UTF-8 (`—` becomes `â€”`). Write with explicit UTF-8, and use absolute paths with .NET file APIs.
 - Only stop processes you started, by PID. Explorer can run in more than one Windows session, so filter by session.
