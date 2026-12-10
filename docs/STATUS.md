@@ -1,0 +1,76 @@
+# Where everything stands
+
+The hand-over for every port and for Pax Binaria itself, kept in the repo so any machine or session (Mac, Windows PC, cloud) can pick up the work. Update it at the end of each piece of work. Last updated 2026-12-10, on the Windows PC.
+
+## Machines and places
+
+- **The Mac:** where the apps are written. It's the origin and the specification for every port.
+- **The Windows PC:** "SAL", Windows 11 Home 25H2, 2880×1800 at 225%. Used to build and test the ports.
+  - Code is in `D:\src\Labern\<repo>` on a Dev Drive.
+  - It's set up by the scripts in [`tools/windows-setup`](../tools/windows-setup).
+- **Cloud sessions:** these run Linux. Pax Binaria's CLI, its tests and `binaria-desktop`'s maths all run there. Windows-only code and on-screen checks need the PC.
+- **On a new machine:** clone this repo, then run `tools/claude/install.sh` (Mac, Linux) or `tools/claude/install.ps1` (Windows). That puts the [porting lessons](porting-lessons.md) into `~/.claude/CLAUDE.md`, so every Claude session there has them.
+
+## Working agreements
+
+- **The original is the specification.** Each port matches its behaviour, look and wording "as far as humanly possible". It differs only where the platform can't do what the original does, and every such difference is written down.
+- **Claude ports; the owner does the user testing.** Claude works without check-ins on routine steps. It asks only for real decisions, or for things only the owner can do: sign-ins, passwords and UAC prompts.
+- **Hands off a PC that's in use.** Never send keystrokes or clicks while someone is using it. Verify through logs, screen grabs (`Graphics.CopyFromScreen`), UI Automation reads and tests instead.
+- **Only stop processes you started,** by their ID.
+- **One branch per port.** Each app's repo gets a short-lived `windows/port` branch, with Windows-only code in a `windows/` folder. It merges back by pull request once it builds and passes user testing. No long-lived forks.
+- **Never commit `.claude/`** (local settings).
+
+## Usage: Mac → Windows (Tauri 2)
+
+Repo `Labern/usage`, branch `windows/port`, folder `windows/`. The full write-up is `windows/PORTING.md` on that branch, with a PDF in `windows/docs/`.
+
+**Working, and checked on the PC:**
+- the taskbar text before the tray, measured to fit
+- the popover from the tray and with Ctrl+E
+- live figures, and the black-and-white icon
+- the Minimalist style in its Classic and Centred layouts, with the style switcher off
+
+**Since then (2026-12-10):**
+- The taskbar, popover placement, full-screen and theme code now comes from `binaria-desktop`. Usage pins it to a commit in `windows/src-tauri/Cargo.toml`, so bump that pin when the crate changes.
+- All of Usage's tests pass, and the app compiles.
+- This build hasn't been run on screen yet.
+
+**For the owner to check:**
+- [ ] The new build on screen: the taskbar text, the popover, and a full-screen app.
+- [ ] The taskbar text with an auto-hiding taskbar as it slides in.
+- [ ] Ctrl+E on the real keyboard.
+
+**Open:**
+- [ ] A sign-out was reported soon after the first sign-in. Not reproduced: the cookies held the session and every fetch succeeded. Waiting for what was seen.
+- [ ] An installer, Authenticode signing (for example Microsoft Trusted Signing) and the download page, with the visitor's platform highlighted.
+- [ ] Fonts: licence Graphik and Canela for Windows, or keep the Inter and Georgia fallbacks.
+- [ ] Merge `windows/port` into `master` once the user testing passes.
+
+## Pax Binaria (this repo)
+
+**Name:** Pax Binaria, or Binaria for short. The command is `binaria`. Tagline: *the bit is the lingua franca of computing.* Branding and logo are for later; the owner will lead them.
+
+**Repo:** public at github.com/Labern/pax-binaria. It has **no licence yet**: choose one before calling it open source. Run a trademark search for "Binaria" (UK, EU, US) before using ™ in public.
+
+**What works:**
+- `binaria scan`, `design`, `tests` (Swift → Rust) and `checks`.
+- 41 of Usage's 58 tests translate, compile against the real port and pass.
+- 53 of Combray's 122 tests translate (no port yet to run them against).
+- `crates/binaria-desktop`: the Windows shell code, used by Usage.
+
+**Next, in order:**
+1. More ready-made modules in `binaria-desktop`: global shortcuts, open at login, and the keychain as Windows Credential Manager.
+2. Closures and collections in the test translator.
+3. Rust and C++ readers plus a Swift writer, for Windows → Mac.
+4. Generating screens from SwiftUI, checked by screenshot.
+5. Linux/UNIX as a full target.
+
+**Then:** the logo (the owner's ideas first), and a page on the company site.
+
+## The next ports
+
+| App | Repo | Notes |
+|---|---|---|
+| Focus | `Labern/Clean`, branch `focus/feat-desktop-app`, folder `focus/` | The repo holds several apps, so point `binaria scan` at `focus/`. It uses Carbon (hot keys), WebKit and UserNotifications. |
+| Combray | `Labern/Combray` | SwiftUI with SQLite (GRDB), audio, the keychain and a local server. |
+| Visualiser | `Labern/afterglow` | Already C++ with CMake. On Windows: clang, Ninja and Direct3D 12 or Vulkan. Pax Binaria's scanner doesn't read C++ yet. |
