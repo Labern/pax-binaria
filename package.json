@@ -4,7 +4,7 @@
   "description": "Helps port apps between platforms: finds what is platform-specific, pulls out design values, and translates tests.",
   "type": "module",
   "private": true,
-  "bin": { "pax": "src/cli.ts" },
+  "bin": { "binaria": "src/cli.ts" },
   "scripts": { "test": "node --test test/" },
   "engines": { "node": ">=23.6" }
 }

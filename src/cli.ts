@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// pax (Pax Binaria): ports apps between platforms, in either direction.
-//   pax scan   <app dir> [--target windows|linux|ios|all] [--out dir]
-//   pax design <app dir> [--out dir]
-//   pax tests  <app dir> --to rust [--rust port.rs] [--use crate::path::*] [--out dir]
-//   pax checks <app dir> --target windows [--rust port.rs] [--port dir] [--out dir]
+// binaria (Pax Binaria): ports apps between platforms, in either direction.
+//   binaria scan   <app dir> [--target windows|linux|ios|all] [--out dir]
+//   binaria design <app dir> [--out dir]
+//   binaria tests  <app dir> --to rust [--rust port.rs] [--use crate::path::*] [--out dir]
+//   binaria checks <app dir> --target windows [--rust port.rs] [--port dir] [--out dir]
 
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -21,7 +21,7 @@ const flag = (name: string, fallback?: string) => {
 };
 
 if (!cmd || !dir) {
-  console.log("usage: pax scan|design|tests|checks <app dir> [--target windows|linux|ios|all] [--to rust] [--rust port.rs] [--port dir] [--out dir]");
+  console.log("usage: binaria scan|design|tests|checks <app dir> [--target windows|linux|ios|all] [--to rust] [--rust port.rs] [--port dir] [--out dir]");
   process.exit(1);
 }
 const root = resolve(dir);

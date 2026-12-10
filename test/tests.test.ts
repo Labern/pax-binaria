@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { extractTests, testsToRust, readAppDecls } from "../src/tests.ts";
 
 function app(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "pax-"));
+  const root = mkdtempSync(join(tmpdir(), "binaria-"));
   for (const [p, s] of Object.entries(files)) { mkdirSync(join(root, p, ".."), { recursive: true }); writeFileSync(join(root, p), s); }
   return root;
 }

@@ -1,13 +1,13 @@
 # Pax Binaria
 
-A tool that ports apps between platforms, in either direction: Mac ↔ Windows first, then Linux, iOS and iPadOS. It doesn't guess a whole app in one go. It does the mechanical parts for you, and it proves the port matches the original with the original's own tests, numbers and bugs.
+A tool that ports apps between Mac, Windows and Linux/UNIX, in any direction, then to iOS and iPadOS. The name is the point: underneath every platform is the same universal bit. The command is `binaria`. It doesn't guess a whole app in one go. It does the mechanical parts for you, and it proves the port matches the original with the original's own tests, numbers and bugs.
 
 Prototype, December 2026. It was built while porting Usage (SwiftUI → Tauri) and checked against that hand-made port.
 
 ## The two problems it exists to solve
 
 1. **Move our own apps from Mac to Windows with the most functionality in the least time.**
-2. **Do the reverse, and help others do both,** so nobody is locked out of a genuinely helpful app because of the computer they own.
+2. **Do the reverse, and every other direction (Linux/UNIX included), and help others do the same,** so nobody is locked out of a genuinely helpful app because of the computer they own.
 
 ### 1. Our apps, Mac → Windows: where the time actually goes
 
@@ -21,6 +21,7 @@ On Usage, translating the logic was the small part. The time went into the platf
 
 ### 2. The reverse, and everyone else
 
+- **Linux/UNIX is a full platform, not an afterthought.** macOS is itself a UNIX, so Mac and Linux share more underneath than Mac and Windows do. A Tauri port's Rust core, its tests and its web screens build on Linux unchanged. Linux also runs in the cloud, so much of a port's work can be done and checked there.
 - **Two-way by design.** Code is read into a shared middle: behaviour (test cases), look (design tokens), capabilities (platform features) and history (bugs). It's written out from there for the target. Windows → Mac means a Rust, C# or C++ reader plus a Swift writer, on the same middle and the same knowledge base.
 - **What it can and can't unlock.** Porting needs the source code. Pax Binaria lets anyone with the source ship to every platform cheaply: makers, and the communities around open-source apps. It can't port a closed app without its maker. The way to reach those apps is to make porting cheap enough that their makers do it themselves.
 - **Built to be shared.** A plain CLI with no dependencies and readable output. The knowledge base is a JSON file anyone can extend, and every answer in it is marked as either *learned* on a real port or *known*.
