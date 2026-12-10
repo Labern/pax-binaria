@@ -2,3 +2,5 @@ node_modules/
 out/
 target/
 Cargo.lock
+checks/
+!crates/binaria/Cargo.lock

@@ -1,0 +1,16 @@
+[package]
+name = "binaria"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Pax Binaria: ports apps between platforms, in any direction, and proves each port matches the original."
+publish = false
+
+[[bin]]
+name = "binaria"
+path = "src/main.rs"
+
+[dependencies]
+indexmap = "2"
+regex = "1"
+serde_json = { version = "1", features = ["preserve_order"] }

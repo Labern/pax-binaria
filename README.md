@@ -35,7 +35,7 @@ On Usage, translating the logic was the small part. The time went into the platf
 - **Two-way by design.** Code is read into a shared middle: behaviour (test cases), look (design tokens), capabilities (platform features) and history (bugs). It's written out from there for the target. Windows → Mac means a Rust, C# or C++ reader plus a Swift writer, on the same middle and the same knowledge base.
 - **Native, not a virtual machine.** Today the usual answer to "this app is Mac-only" is a VM or an emulation layer: a whole second operating system, its licence and memory, to run one program, and an app that never feels at home. A port is a native app: it starts in a moment, sits in the taskbar or menu bar like everything else, and uses the platform's own sign-in, notifications and look.
 - **What it can and can't unlock.** Porting needs the source code. Pax Binaria lets anyone with the source ship to every platform cheaply: makers, and the communities around open-source apps. It can't port a closed app without its maker. The way to reach those apps is to make porting cheap enough that their makers do it themselves.
-- **Built to be shared.** A plain CLI with no dependencies and readable output. The knowledge base is a JSON file anyone can extend, and every answer in it is marked as either *learned* on a real port or *known*.
+- **Built to be shared.** One native binary for Windows, macOS and Linux, written in Rust, with readable output. The knowledge base is a JSON file anyone can extend, and every answer in it is marked as either *learned* on a real port or *known*.
 
 ## Why not just a web app?
 
@@ -48,13 +48,15 @@ It works **with or without AI**. The `binaria` commands are plain, repeatable to
 ## What it does today
 
 ```
-node src/cli.ts scan   <app> [--target windows|linux|ios|all]       # what the app uses, and each platform's answer
-node src/cli.ts design <app>                                         # every colour, font, spacing, radius and timing, as CSS
-node src/cli.ts tests  <app> --to rust [--rust port.rs] [--use crate::x::*]   # the app's tests, as Rust tests
-node src/cli.ts checks <app> --target windows [--rust port.rs] [--port dir]   # everything the port must prove
+binaria scan   <app> [--target windows|linux|ios|all]       # what the app uses, and each platform's answer
+binaria design <app>                                         # every colour, font, spacing, radius and timing, as CSS
+binaria tests  <app> --to rust [--rust port.rs] [--use crate::x::*]   # the app's tests, as Rust tests
+binaria checks <app> --target windows [--rust port.rs] [--port dir]   # everything the port must prove
 ```
 
-Node 23.6 or later runs it directly. It has no dependencies. Run its own tests with `node --test test/`.
+`binaria` is one native Rust binary, the same on Windows, macOS and Linux. Build it with `cargo build --release` in `crates/binaria` (or `cargo install --path crates/binaria`), or download it from the latest CI run: every push builds and tests it on all three. Its knowledge base is built in; `--knowledge <file>` uses another copy.
+
+The first version was TypeScript (`src/`, run with Node 23.6 or later). The Rust tool is a port of it, and was proven the way Pax Binaria proves any port: on Usage, Combray and Focus it writes the same reports, JSON and Rust, byte for byte (`tools/parity/parity.sh`). Rust is now the one to change; the TypeScript stays only until the first change that makes them differ.
 
 - **scan** classifies each source file as plain logic, screens, platform code or tests. It then finds every platform feature the app uses (menu bar items, popovers, global shortcuts, keychain, audio and 23 more) and gives each one an answer for Windows, Linux and iOS. The answers come from `knowledge/platforms.json`: what we learned on real ports, plus what is known. Frameworks the knowledge base doesn't cover yet are listed so they get an answer.
 - **design** pulls the literal design values out of SwiftUI and AppKit code, with each value's uses and name (`static let accentTeal = Color(...)` becomes `--accent-teal`). The port takes its numbers from here instead of from eyeballing.

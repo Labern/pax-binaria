@@ -1,0 +1,47 @@
+# binaria on every platform it ships for: builds and tests the native tool,
+# proves it matches the TypeScript original on real apps, and proves its
+# translated tests pass against Usage's real Windows port.
+name: binaria
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build and test binaria
+        working-directory: crates/binaria
+        run: cargo test --release && cargo build --release
+      - name: Test the TypeScript original
+        run: node --test test/
+      - name: Fetch the apps to check against
+        run: |
+          git clone -q --depth 1 -b windows/port https://github.com/Labern/usage "checks/usage"
+          git clone -q --depth 1 https://github.com/Labern/Combray "checks/combray"
+      - name: Same output as the original, byte for byte
+        run: |
+          tools/parity/parity.sh "checks/usage" --rust "checks/usage/windows/src-tauri/src/core.rs" --use 'crate::core::*' --port examples/usage
+          tools/parity/parity.sh "checks/combray"
+      - name: Translated tests pass against Usage's Windows port
+        run: tools/prove/usage.sh "checks/usage" 41
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binaria-${{ runner.os }}
+          path: |
+            crates/binaria/target/release/binaria
+            crates/binaria/target/release/binaria.exe
+          if-no-files-found: error

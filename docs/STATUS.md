@@ -1,6 +1,6 @@
 # Where everything stands
 
-The hand-over for every port and for Pax Binaria itself, kept in the repo so any machine or session (Mac, Windows PC, cloud) can pick up the work. Update it at the end of each piece of work. Last updated 2026-12-10, on the Windows PC.
+The hand-over for every port and for Pax Binaria itself, kept in the repo so any machine or session (Mac, Windows PC, cloud) can pick up the work. Update it at the end of each piece of work. Last updated 2026-12-10 (late), from a cloud session.
 
 ## Machines and places
 
@@ -53,15 +53,18 @@ Repo `Labern/usage`, branch `windows/port`, folder `windows/`. The full write-up
 **Repo:** public at github.com/Labern/pax-binaria. It has **no licence yet**: choose one before calling it open source. Run a trademark search for "Binaria" (UK, EU, US) before using ™ in public.
 
 **What works:**
+- `binaria` is now **one native Rust binary** (`crates/binaria`) for Windows, macOS and Linux, with the knowledge base built in. CI (`.github/workflows/binaria.yml`) builds and tests it on all three on every push, and keeps each build as a download.
+- It's a proven port of the TypeScript original: the same reports, JSON and Rust, byte for byte, on Usage (`master` and `windows/port`), Combray, Focus and all of Clean (`tools/parity/parity.sh`). The TypeScript in `src/` is frozen and stays only until the first change that makes them differ; then delete `src/`, `test/*.ts`, `package.json` and the parity step in CI.
+- `tools/prove/usage.sh` turns the Usage proof into one command, run in CI on all three platforms: translate, compile against the real `core.rs`, run. 41 pass, 0 fail.
 - `binaria scan`, `design`, `tests` (Swift → Rust) and `checks`.
 - 41 of Usage's 58 tests translate, compile against the real port and pass.
 - 53 of Combray's 122 tests translate (no port yet to run them against).
 - `crates/binaria-desktop`: the Windows shell code, used by Usage.
 
 **Next, in order:**
-1. More ready-made modules in `binaria-desktop`: global shortcuts, open at login, and the keychain as Windows Credential Manager.
-2. Closures and collections in the test translator.
-3. Rust and C++ readers plus a Swift writer, for Windows → Mac.
+1. More ready-made modules in `binaria-desktop`: global shortcuts, open at login, and the keychain as Windows Credential Manager. (A parallel cloud session took this on 2026-12-10.)
+2. Closures and collections in the test translator, in the Rust tool. This retires the TypeScript (see above). Measure it with `tools/prove/usage.sh`: trailing closures alone hold back 8 of Usage's 17 ignored tests; Combray's biggest blockers are `Archive.save(…)` methods (18) and `=` assignments (15).
+3. Rust and C++ readers plus a Swift writer, for Windows → Mac. A C++ writer too (the owner wants C++ available everywhere; Rust → C++ can be transpiled later).
 4. Generating screens from SwiftUI, checked by screenshot.
 5. Linux/UNIX as a full target.
 

@@ -46,6 +46,7 @@ This doesn't change how any one app is designed or built. It's about getting eac
 11. **"I don't want to be locked behind any computer, ever."** All state, lessons and tools moved into this repo. An installer puts the memory into any machine's Claude, and a phrase picks the work up anywhere.
 12. **Most people make web apps, not native ones,** because native per platform costs too much. So Pax Binaria makes native cheap, allows a mix (Usage on Windows is a native shell with web-drawn screens), and works with or without AI.
 13. **"Truly the Universal Bit":** iPhone, iPad, Android and Linux in general. The mission became *native performance, universal application*.
+14. **"It must work on Windows as well as Mac as well as Linux."** The tool itself went native: the TypeScript prototype was ported to Rust and proven byte for byte against the original on Usage, Combray and Focus. The owner weighed C++ seriously (they're learning it and reserve the right to use any or all of C++, Rust and Swift), then chose Rust as the best option, with Rust → C++ transpiling left for later.
 
 ## The logic
 
@@ -74,6 +75,7 @@ This doesn't change how any one app is designed or built. It's about getting eac
 - **Logo, site and product page:** for the owner to lead, on the Mac. The logo comes first, then the company site, with Pax Binaria added as a product.
 - **Ports:** each app gets a short-lived `windows/port` branch, with Windows code in `windows/`, merged back by pull request after user testing.
 - **Platform code:** ready-made code lives in `crates/binaria-desktop`. Apps pin it to a commit.
+- **Languages:** the tool is Rust (`crates/binaria`): one native binary per platform, no runtime, the same language as the ports' cores. C++ is never ruled out just because: it gets a writer (and a reader, for Visualiser), and Rust → C++ may be transpiled later. Swift is a source today and a target for Windows → Mac. The owner reserves the right to use any or all of them.
 
 ## Porting lessons
 
@@ -146,6 +148,12 @@ For porting an existing app to another platform. They don't change how a new app
   - WebKitGTK renders some CSS differently from Chromium.
   - Packaging: AppImage, .deb, Flatpak.
 - **Cross-building:** Windows binaries can be compiled from Linux (for example cargo-xwin), but WebView2 behaviour and the look still have to be checked on Windows.
+
+### Porting a tool, or anything with exact output
+
+- **The original's output is the oracle.** Run both versions on real inputs and diff every file they write, byte for byte (`tools/parity/parity.sh`). The TypeScript → Rust port of `binaria` matched on five codebases on its first run this way, and the diff, not reading, is what says so.
+- **Port the host language's quirks, not just the logic.** Output from JavaScript depends on `String(number)` (no `.0`, exponents past 1e21), `JSON.stringify` (key order, escapes), `localeCompare` (case-insensitive, punctuation first), `\w` being ASCII, and `slice` counting UTF-16 units. Each needs a small function in the port (`crates/binaria/src/js.rs`).
+- **Freeze the original once parity holds,** and retire it at the first intended difference. Keeping two copies in step costs more than the proof is worth after that.
 
 ### Windows tooling gotchas
 
