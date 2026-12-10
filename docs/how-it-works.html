@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>porting-kit: how it works</title>
+<title>Pax Binaria: how it works</title>
 <style>
   @page { size: A4; margin: 11mm 13mm; }
   * { box-sizing: border-box; }
@@ -32,10 +32,10 @@
 </head>
 <body>
 
-<h1>porting-kit</h1>
-<div class="sub">Ports apps between platforms, in either direction, and proves the port matches the original.</div>
+<h1>Pax Binaria</h1>
+<div class="sub">Ports apps between platforms in either direction, so nobody is locked out of a helpful app.</div>
 
-<p class="lede">Every platform speaks its own language: Swift and SwiftUI on the Mac, Rust, C++ and web views on Windows and Linux. Underneath, apps mostly say the same things: <i>compute this</i>, <i>look like this</i>, <i>use this system feature</i>, <i>never do that again</i>. porting-kit reads an app into that common ground and writes it back out for another platform. Then it checks the result against the original.</p>
+<p class="lede">Every platform speaks its own language: Swift and SwiftUI on the Mac, Rust, C++ and web views on Windows and Linux. Underneath, apps mostly say the same things: <i>compute this</i>, <i>look like this</i>, <i>use this system feature</i>, <i>never do that again</i>. Pax Binaria reads an app into that common ground and writes it back out for another platform. Then it checks the result against the original.</p>
 
 <h2>The idea: a shared middle, not a translator for each pair</h2>
 <div class="flow">
@@ -94,6 +94,6 @@
 <h2>Next</h2>
 <p><b>1.</b> Closures and collections: most of what's left. <b>2.</b> Rust and C++ readers plus a Swift writer, for Windows → Mac. <b>3.</b> Translate the logic itself, function by function, with the translated tests as the check. <b>4.</b> Screens: SwiftUI view trees to HTML and CSS, compared by screenshot. <b>5.</b> Linux and iOS targets.</p>
 
-<div class="foot">github.com/Labern/porting-kit · Built during the Usage Mac → Windows port. Working name, December 2026; name and logo to come.</div>
+<div class="foot">github.com/Labern/pax-binaria · Built during the Usage Mac → Windows port. December 2026; logo to come.</div>
 </body>
 </html>

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { extractTests, testsToRust, readAppDecls } from "../src/tests.ts";
 
 function app(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "portkit-"));
+  const root = mkdtempSync(join(tmpdir(), "pax-"));
   for (const [p, s] of Object.entries(files)) { mkdirSync(join(root, p, ".."), { recursive: true }); writeFileSync(join(root, p), s); }
   return root;
 }
@@ -51,7 +51,7 @@ test("translates against a port: labels, defaults, raw strings, NSRect, statics"
   assert.match(r.code, /clamp_x\(5\.0, rect\(\)\)/);
   assert.match(r.code, /lines\("a"\)/);
   assert.match(r.code, /fn static_\(\)/);
-  assert.match(r.code, /#\[ignore = "porting-kit: trailing closure"\]/);
+  assert.match(r.code, /#\[ignore = "Pax Binaria: trailing closure"\]/);
   assert.match(r.report, /the port's `now` isn't in Swift/);
 });
 

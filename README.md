@@ -1,8 +1,29 @@
-# porting-kit (working name)
+# Pax Binaria
 
 A tool that ports apps between platforms, in either direction: Mac ↔ Windows first, then Linux, iOS and iPadOS. It doesn't guess a whole app in one go. It does the mechanical parts for you, and it proves the port matches the original with the original's own tests, numbers and bugs.
 
 Prototype, December 2026. It was built while porting Usage (SwiftUI → Tauri) and checked against that hand-made port.
+
+## The two problems it exists to solve
+
+1. **Move our own apps from Mac to Windows with the most functionality in the least time.**
+2. **Do the reverse, and help others do both,** so nobody is locked out of a genuinely helpful app because of the computer they own.
+
+### 1. Our apps, Mac → Windows: where the time actually goes
+
+On Usage, translating the logic was the small part. The time went into the platform layer: menu bar text, the popover, the taskbar, sign-in and DPI. Then it went into making the screens match. So the plan attacks those parts in that order:
+
+- **Ready-made platform modules, not just knowledge.** Every Mac idiom we solve once becomes reusable code for the target. Examples: menu bar text as a taskbar window, popovers as anchored windows, global shortcuts, open at login, the keychain as Windows Credential Manager, template images. The next port links that code instead of re-solving the problem. Usage's Windows code is the first source of these modules.
+- **Screens from numbers.** Write SwiftUI layouts out as HTML and CSS, using the extracted design values. Then compare each screen with the original by screenshot, so "looks identical" becomes a check, not a feeling.
+- **Logic, translated and proven.** Translate function by function. The original's tests, translated, show that the port computes the same results.
+- **One check list per port** covering logic, screens, platform and bugs. A bug fixed on one platform is re-checked on all of them.
+- **Measure it.** Record hours per port. Focus is next. Its time against Usage's is the honest test of whether this works.
+
+### 2. The reverse, and everyone else
+
+- **Two-way by design.** Code is read into a shared middle: behaviour (test cases), look (design tokens), capabilities (platform features) and history (bugs). It's written out from there for the target. Windows → Mac means a Rust, C# or C++ reader plus a Swift writer, on the same middle and the same knowledge base.
+- **What it can and can't unlock.** Porting needs the source code. Pax Binaria lets anyone with the source ship to every platform cheaply: makers, and the communities around open-source apps. It can't port a closed app without its maker. The way to reach those apps is to make porting cheap enough that their makers do it themselves.
+- **Built to be shared.** A plain CLI with no dependencies and readable output. The knowledge base is a JSON file anyone can extend, and every answer in it is marked as either *learned* on a real port or *known*.
 
 ## What it does today
 
@@ -65,4 +86,4 @@ A Mac → Windows port reads Swift and writes Rust, TypeScript and CSS. A Window
 3. **Logic translation.** The same expression translator, applied to plain-logic files function by function. The translated tests check it.
 4. **Make the knowledge base two-way.** Today each feature starts from the Mac. Each should instead name every platform's way of doing it.
 5. **Screens.** SwiftUI view trees to HTML and CSS with the extracted numbers, plus a side-by-side screenshot comparison for the screens checks.
-6. Name and logo, then a page on the company site. One-page overview: [docs/how-it-works.pdf](docs/how-it-works.pdf).
+6. Logo, then a page on the company site. One-page overview: [docs/how-it-works.pdf](docs/how-it-works.pdf).

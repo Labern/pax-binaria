@@ -1,10 +1,10 @@
 {
-  "name": "porting-kit",
+  "name": "pax-binaria",
   "version": "0.1.0",
   "description": "Helps port apps between platforms: finds what is platform-specific, pulls out design values, and translates tests.",
   "type": "module",
   "private": true,
-  "bin": { "portkit": "src/cli.ts" },
+  "bin": { "pax": "src/cli.ts" },
   "scripts": { "test": "node --test test/" },
   "engines": { "node": ">=23.6" }
 }
