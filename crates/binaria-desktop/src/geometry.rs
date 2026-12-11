@@ -176,6 +176,14 @@ pub fn popover_frame(
     PopoverFrame { x, y, w, h, arrow, max_content }
 }
 
+/// Is a window full screen (a video, game or presentation), so overlays should
+/// step aside? It must cover the whole screen, and not be an ordinary
+/// maximised window: with an auto-hiding taskbar the work area is the whole
+/// screen, so a maximised window with a title bar covers it too.
+pub fn is_full_screen(window: &Rect, (sw, sh): (i32, i32), maximised_with_title_bar: bool) -> bool {
+    !maximised_with_title_bar && window.left <= 0 && window.top <= 0 && window.right >= sw && window.bottom >= sh
+}
+
 #[cfg(test)]
 mod tests {
     //! Every taskbar edge, at 2880×1800 and 225% (Usage's test machine: a 48 px
@@ -324,5 +332,15 @@ mod tests {
             assert!(f.h <= b - t + 1.0, "{edge:?}: {} > {}", f.h, b - t);
             assert!(f.max_content < 5000.0);
         }
+    }
+
+    #[test]
+    fn maximised_windows_are_not_full_screen() {
+        let screen = (2880, 1800);
+        // A maximised window's frame hangs a few pixels off each edge.
+        let maximised = Rect::new(-11, -11, 2891, 1811);
+        assert!(!is_full_screen(&maximised, screen, true), "auto-hide taskbar: a maximised window fills the screen");
+        assert!(is_full_screen(&Rect::new(0, 0, 2880, 1800), screen, false), "borderless full screen");
+        assert!(!is_full_screen(&Rect::new(0, 0, 2880, 1700), screen, false), "short of the bottom");
     }
 }

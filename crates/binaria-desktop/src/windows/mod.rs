@@ -2,7 +2,7 @@
 //! Learned on Windows 11 25H2; written for every taskbar edge, since add-ons
 //! and other Windows versions move the taskbar.
 
-use crate::geometry::{edge_from_rect, on_screen_in, shown_rect, tray_laid_out, usable_in, Edge, Rect};
+use crate::geometry::{edge_from_rect, is_full_screen, on_screen_in, shown_rect, tray_laid_out, usable_in, Edge, Rect};
 use std::ffi::c_void;
 use windows::core::w;
 use windows::Win32::Foundation::{HWND, RECT};
@@ -16,7 +16,7 @@ use windows::Win32::UI::Shell::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     FindWindowExW, FindWindowW, GetClassNameW, GetForegroundWindow, GetSystemMetrics, GetWindowLongPtrW, GetWindowRect,
-    IsWindowVisible, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE, HWND_TOPMOST, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE,
+    IsWindowVisible, IsZoomed, GWL_STYLE, WS_CAPTION, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE, HWND_TOPMOST, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE,
     SWP_NOMOVE, SWP_NOSIZE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
 
@@ -145,7 +145,7 @@ pub fn usable_work_area(l: f64, t: f64, r: f64, b: f64) -> (f64, f64, f64, f64) 
 /// A full-screen video, game or presentation is in front. Windows' own "busy"
 /// state (QUNS_BUSY) is also raised by invisible full-screen overlays, so
 /// instead: is the visible, uncloaked window in front (not the desktop or the
-/// taskbar) covering the whole screen?
+/// taskbar) covering the whole screen, and not merely maximised?
 pub fn full_screen_app_in_front() -> bool {
     unsafe {
         if matches!(SHQueryUserNotificationState(), Ok(s) if s == QUNS_RUNNING_D3D_FULL_SCREEN || s == QUNS_PRESENTATION_MODE) {
@@ -167,8 +167,8 @@ pub fn full_screen_app_in_front() -> bool {
             return false;
         }
         let Some(r) = rect_of(fg) else { return false };
-        let (sw, sh) = screen();
-        r.left <= 0 && r.top <= 0 && r.right >= sw && r.bottom >= sh
+        let titled = GetWindowLongPtrW(fg, GWL_STYLE) as u32 & WS_CAPTION.0 == WS_CAPTION.0;
+        is_full_screen(&r, screen(), IsZoomed(fg).as_bool() && titled)
     }
 }
 
