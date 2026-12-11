@@ -35,13 +35,19 @@ Repo `Labern/usage`, branch `windows/port`, folder `windows/`. The full write-up
 - All of Usage's tests pass, and the app compiles.
 - This build hasn't been run on screen yet.
 
+**2026-12-11:**
+- The taskbar text kept disappearing behind ordinary maximised windows: with the taskbar on auto-hide they fill the screen and were taken for full-screen apps. Fixed in `binaria-desktop` (`is_full_screen`).
+- New setting: Menu bar › "Show on taskbar", on by default (`showOnTaskbar`, Windows only). The tray icon stays when it's off.
+- The PC now runs the **release build** (`windows/src-tauri/target/release/usage.exe`), which registers itself to open at login (HKCU Run → "Usage"). Rebuild with `npx tauri build --no-bundle` in `windows/`, with Usage quit first.
+
 **For the owner to check:**
-- [ ] The new build on screen: the taskbar text, the popover, and a full-screen app.
+- [ ] The taskbar text stays up over maximised windows, and steps aside for a full-screen video or game.
+- [ ] Usage opens by itself after signing in to Windows.
 - [ ] The taskbar text with an auto-hiding taskbar as it slides in.
 - [ ] Ctrl+E on the real keyboard.
 
 **Open:**
-- [ ] A sign-out was reported soon after the first sign-in. Not reproduced: the cookies held the session and every fetch succeeded. Waiting for what was seen.
+- [ ] A sign-out was reported soon after the first sign-in. Likely cause found: the copy signed into on 2026-12-10 was started from the Claude app, whose packaging kept its files in a private copy of AppData, so copies the owner started couldn't see the sign-in. Watch for it recurring now that Usage runs from its own login entry.
 - [ ] An installer, Authenticode signing (for example Microsoft Trusted Signing) and the download page, with the visitor's platform highlighted.
 - [ ] Fonts: licence Graphik and Canela for Windows, or keep the Inter and Georgia fallbacks.
 - [ ] Merge `windows/port` into `master` once the user testing passes.

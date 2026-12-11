@@ -124,7 +124,7 @@ For porting an existing app to another platform. They don't change how a new app
 - **Popovers become borderless always-on-top windows** that open away from the taskbar's edge, with the arrow drawn on that side. Size them from the content and clamp them to the usable area.
 - **Template images (automatic light/dark) don't exist.** Read whether the taskbar is light or dark and draw to match.
 - **Global shortcuts:** ⌘ becomes Ctrl, and check for clashes. Login items become a Run entry (autostart). Single instance needs a plugin or mutex. Settings and data go in `%APPDATA%\<App>` as JSON.
-- **Full screen:** `SHQueryUserNotificationState` reports "busy" for invisible full-screen overlays. Check the foreground window's real size (skipping cloaked windows, the desktop and the shell) before hiding for full screen.
+- **Full screen:** `SHQueryUserNotificationState` reports "busy" for invisible full-screen overlays. Check the foreground window's real size (skipping cloaked windows, the desktop and the shell) before hiding for full screen. And with an auto-hiding taskbar, a maximised window covers the whole screen too: a window that's maximised with a title bar is never full screen (`binaria_desktop::geometry::is_full_screen`).
 - **Explorer restarts** briefly report the tray as empty or at the bar's start. Treat that as "not ready" and wait.
 - **High DPI:** typical laptops run at 150–250%. Keep physical and logical pixels separate everywhere; test at the real scale. CSS filter glows get clipped at high scale, so draw glows inside the canvas.
 - **Fonts:** Mac system and brand fonts aren't on Windows. Licence the brand fonts for Windows or pick close fallbacks (Inter for SF/Graphik, Georgia for serif display, JetBrains Mono for SF Mono, whose zero differs). Font smoothers like MacType must exclude each app's exe.
@@ -158,6 +158,9 @@ For porting an existing app to another platform. They don't change how a new app
 - **Freeze the original once parity holds,** and retire it at the first intended difference. Keeping two copies in step costs more than the proof is worth after that.
 
 ### Windows tooling gotchas
+
+- **The Claude desktop app is a packaged (MSIX) app.** Programs it starts can get private copies of `%APPDATA%`, `%LOCALAPPDATA%` and HKCU, under `%LOCALAPPDATA%\Packages\Claude_*\LocalCache`. So an app under test, started from Claude, may save its sign-in or its open-at-login entry where the user's own launches never see them. Start apps the user will keep using from the Terminal panel (`run_in_terminal`) or let the user start them. This caused Usage's "signed out" report.
+- **Open at login needs a release build** in Tauri ports that skip it in debug. Build one (`npx tauri build --no-bundle`) for daily use; it's at `src-tauri/target/release/`.
 
 - In Windows PowerShell 5.1, `Set-Content` and `ReadAllText` default to ANSI and garble UTF-8 (`—` becomes `â€”`). Write with explicit UTF-8, and use absolute paths with .NET file APIs.
 - Only stop processes you started, by PID. Explorer can run in more than one Windows session, so filter by session.
