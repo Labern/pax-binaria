@@ -166,3 +166,9 @@ For porting an existing app to another platform. They don't change how a new app
 - In Windows PowerShell 5.1, `Set-Content` and `ReadAllText` default to ANSI and garble UTF-8 (`—` becomes `â€”`). Write with explicit UTF-8, and use absolute paths with .NET file APIs.
 - Only stop processes you started, by PID. Explorer can run in more than one Windows session, so filter by session.
 - Python may only be a Store alias; use Node for quick scripts. Edge headless (`--print-to-pdf`) turns HTML into a PDF.
+
+## Other PARADOX rules every session needs
+
+These aren't about porting, but this file reaches every machine's Claude, so they live here too.
+
+- **Every course, guide or learning game is made in The Descent's style (owner, 11 Dec 2026).** After a shell course came out as a typed manual, he said: "I just had a shell course made using OrderBook rather than this style. That isn't acceptable." The style is an exploration game: chapters that each show their name, then a toy with "Try it" on it, then the reading. It has no lose conditions, uses OLED black and fits every screen. Start from the files in `Labern/paradoxica-hub` `sites/paradoxica.uk/experimental/stack/`, and check the fit with `node tests/learning-fit.js <folder>`. The full rule is at the top of the hub's `CLAUDE.md`: read it before making any course, in any repo. OrderBook()'s typed-guide format belongs to OrderBook alone.
