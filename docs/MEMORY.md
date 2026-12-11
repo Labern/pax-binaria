@@ -114,6 +114,7 @@ For porting an existing app to another platform. They don't change how a new app
 ### How Windows differs from the Mac
 
 - **Menu bar items don't exist.** The tray (notification area) holds icons only, no text. For menu-bar-style text, place a small always-on-top, no-activate tool window on the taskbar just before the tray. Re-assert topmost a few times a second; the taskbar comes forward when clicked.
+- **Show the user's choice on any taskbar.** When the chosen line doesn't fit, don't drop items: put them on two lines like the Windows clock, then the icon on the top line, then the app's own shorter wordings. The icon and percentage always show, whatever the room. The owner's rule: "the user's selection should be shown".
 - **Measure the room instead of guessing.** Read where the taskbar's buttons end through UI Automation, and show the richest form that fits (full text, short, icon, nothing). It's the same idea as the Mac shrinking a menu bar item for the notch. Button count and alignment change the room all the time.
 - **Taskbar facts on Windows 11 25H2:**
   - It can only sit at the bottom.

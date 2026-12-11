@@ -43,6 +43,7 @@ Repo `Labern/usage`, branch `windows/port`, folder `windows/`. The full write-up
 **For the owner to check:**
 - [ ] The taskbar text stays up over maximised windows, and steps aside for a full-screen video or game.
 - [ ] Usage opens by itself after signing in to Windows.
+- [ ] The taskbar item on the real taskbar: with centred buttons (about 128 px free) it should read "◔ 37%" over "New session 23:29"; left-aligned, the whole line.
 - [ ] The taskbar text with an auto-hiding taskbar as it slides in.
 - [ ] Ctrl+E on the real keyboard.
 
