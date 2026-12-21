@@ -31,3 +31,10 @@ Notes:
 **C. The why first**
 > Great apps shouldn't depend on which computer you own.
 > **Pax Binaria** ports apps between Mac, Windows and Linux in any direction, natively, with no virtual machine and no lookalike. We built it to bring our own apps to every desktop. Now it's yours too.
+
+## The tutorial (owner's idea, for later)
+
+The site carries a tutorial where the visitor builds the app on the site itself. Its test is the app building itself on the other platform.
+
+- **First worked example:** Pax Binaria building itself. Its TypeScript prototype was ported to Rust, and the port was proven by writing the same output byte for byte on Usage, Combray and Focus (`tools/parity/parity.sh`).
+- **Keep it true:** every step the visitor runs should be one that `binaria` really does today.

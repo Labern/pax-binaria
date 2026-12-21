@@ -76,7 +76,7 @@ Repo `Labern/usage`, branch `windows/port`, folder `windows/`. The full write-up
 4. Generating screens from SwiftUI, checked by screenshot.
 5. Linux/UNIX as a full target.
 
-**Later (owner's idea, 2026-12-10):** a tutorial where the user builds the app in the app. Each app's test is it rebuilding itself on the other platform. Pax Binaria's own TypeScript → Rust port, proven by `tools/parity/parity.sh`, is the first worked chapter.
+**Later (owner's idea, 2026-12-10), for the site:** a tutorial on the site where the visitor builds the app on the site itself, shown proving itself by building itself on the other platform. Pax Binaria's own TypeScript → Rust port, proven by `tools/parity/parity.sh`, is the first worked example. Noted in `docs/site-copy.md`.
 
 **Platforms, in the owner's words "truly the Universal Bit, the peace of the bit":**
 - now: Mac, Windows and Linux/UNIX
