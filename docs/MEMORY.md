@@ -142,7 +142,7 @@ For porting an existing app to another platform. They don't change how a new app
 ### Linux, and doing more of the work in the cloud (not yet tried: verify on the first Linux port)
 
 - **What carries over unchanged:** a Tauri port's Rust core, its tests and its web UI build for Linux too. Only the webview changes (WebKitGTK instead of WebView2). So the layers that took most of the porting time can be developed and tested on Linux.
-- **The cloud is Linux.** Cloud sessions and CI run Linux, not Windows or macOS. A port whose logic and screens build and pass tests on Linux can have most of its work done from the Mac via the cloud. Only the platform layer, and the final look, need the real Windows PC or Mac.
+- **The cloud is Linux.** Cloud sessions run Linux, not Windows or macOS. A port whose logic and screens build and pass tests on Linux can have most of its work done from the Mac via the cloud. Only the platform layer, and the final look, need the real Windows PC or Mac.
 - **Expected Linux differences** (desktop-dependent):
   - Tray icons need StatusNotifierItem/AppIndicator; GNOME hides them without an extension.
   - There's no taskbar to sit on, so menu-bar-style text needs a panel extension or a different design.

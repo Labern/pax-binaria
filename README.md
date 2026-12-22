@@ -54,7 +54,7 @@ binaria tests  <app> --to rust [--rust port.rs] [--use crate::x::*]   # the app'
 binaria checks <app> --target windows [--rust port.rs] [--port dir]   # everything the port must prove
 ```
 
-`binaria` is one native Rust binary, the same on Windows, macOS and Linux. Build it with `cargo build --release` in `crates/binaria` (or `cargo install --path crates/binaria`), or download it from the latest CI run: every push builds and tests it on all three. Its knowledge base is built in; `--knowledge <file>` uses another copy.
+`binaria` is one native Rust binary, the same on Windows, macOS and Linux. Build it with `cargo build --release` in `crates/binaria` (or `cargo install --path crates/binaria`). `tools/check.sh` builds and tests it on the machine you are on; there are no GitHub Actions. Its knowledge base is built in; `--knowledge <file>` uses another copy.
 
 The first version was TypeScript (`src/`, run with Node 23.6 or later). The Rust tool is a port of it, and was proven the way Pax Binaria proves any port: on Usage, Combray and Focus it writes the same reports, JSON and Rust, byte for byte (`tools/parity/parity.sh`). Rust is now the one to change; the TypeScript stays only until the first change that makes them differ.
 

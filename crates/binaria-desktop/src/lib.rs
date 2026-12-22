@@ -5,7 +5,7 @@
 //!
 //! - [`geometry`]: the placement maths, pure and platform-free, tested for every
 //!   taskbar edge, size, DPI and auto-hide case. It builds and tests on any OS
-//!   (Linux CI included).
+//!   (Linux included).
 //! - [`windows`] (Windows only): the shell itself. Where the taskbar is and
 //!   whether it auto-hides, where its buttons end (UI Automation), whether a
 //!   full-screen app is in front, overlay window styles, and the taskbar's

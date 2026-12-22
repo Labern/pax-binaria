@@ -1,5 +1,5 @@
 // Checks: one list of everything a port must prove, in four parts.
-//   Logic     — the source's own tests, translated (they run in the port's CI).
+//   Logic     — the source's own tests, translated (they run with the port's tests).
 //   Screens   — every view, with the numbers it uses, to compare side by side at real size.
 //   Platform  — every platform feature the source uses, with the target's answer, checked on the real machine.
 //   Bugs      — every bug found on any platform, re-checked on every platform.
