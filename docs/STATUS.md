@@ -102,3 +102,7 @@ Keep it simple: one way to run it, with or without AI, that gets your app onto a
 | Focus | `Labern/Clean`, branch `focus/feat-desktop-app`, folder `focus/` | The repo holds several apps, so point `binaria scan` at `focus/`. It uses Carbon (hot keys), WebKit and UserNotifications. |
 | Combray | `Labern/Combray` | SwiftUI with SQLite (GRDB), audio, the keychain and a local server. |
 | Visualiser | `Labern/afterglow` | Already C++ with CMake. On Windows: clang, Ninja and Direct3D 12 or Vulkan. Pax Binaria's scanner doesn't read C++ yet. |
+
+## Logo (22 Dec 2026)
+
+Chosen by the owner: the dove whose tail and back wing are ones and zeros and whose head and front wing are solid, in a rounded square. Files in `docs/logo/`: `pax-binaria-logo.svg` is the logo, `-small` (fewer, bigger digits) is for footers and icons under about 40 pixels, `-clear` has no ground, `pax-binaria-dove.svg` is the dove alone. Do not redraw it.

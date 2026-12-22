@@ -1,3 +1,5 @@
+<img src="docs/logo/pax-binaria-logo.svg" width="140" alt="Pax Binaria logo: a dove, half of it ones and zeros">
+
 # Pax Binaria
 
 *The bit is the lingua franca of computing.* Pax Binaria: the peace of the bit.
